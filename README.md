@@ -15,7 +15,9 @@ Timeline detail lives in **Settings → General → Timeline detail**. If you sw
 
 ## Demo
 
-_Demo GIF coming soon._ <!-- ![Alt+O cycles the timeline detail](assets/demo.gif) -->
+![Alt+O cycles the timeline detail](https://raw.githubusercontent.com/asaayuti/opencode-timeline-cycle/main/assets/demo.gif)
+
+_Illustration of the timeline detail presets, not a screen recording._
 
 ## Requirements
 

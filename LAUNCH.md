@@ -5,9 +5,9 @@ post from your own account. Read each community's self-promotion rules first.
 
 ## Before posting
 
-- [ ] Record a 10–15 second GIF: start in a session, press Alt+O, show the
-      timeline changing, end on the session (not Settings).
-- [ ] Save it as `assets/demo.gif` and replace the placeholder in `README.md`.
+- [x] The README uses `assets/demo.gif`, an **illustration** of the timeline
+      presets. It is labelled as an illustration, not a screen recording.
+- [ ] Optional: replace it with a real 10–15 second recording later.
 - [ ] Pin the repository on your GitHub profile.
 - [ ] Set a social preview image in the GitHub repository settings.
 - [ ] Check that `opencode plugin add opencode-timeline-cycle` works on a clean
