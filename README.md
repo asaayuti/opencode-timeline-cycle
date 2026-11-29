@@ -14,6 +14,14 @@ Cycle order:
 
 ## Install
 
+From GitHub (available now):
+
+```sh
+opencode plugin add github:asaayuti/opencode-timeline-cycle
+```
+
+From npm (after the package is published):
+
 ```sh
 opencode plugin add opencode-timeline-cycle
 ```
