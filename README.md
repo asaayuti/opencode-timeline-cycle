@@ -1,10 +1,21 @@
 # opencode-timeline-cycle
 
-An **experimental** OpenCode Desktop GUI plugin. Press **Alt+O** to cycle the session timeline detail.
+[![npm version](https://img.shields.io/npm/v/opencode-timeline-cycle.svg)](https://www.npmjs.com/package/opencode-timeline-cycle)
+[![npm downloads](https://img.shields.io/npm/dm/opencode-timeline-cycle.svg)](https://www.npmjs.com/package/opencode-timeline-cycle)
+[![license](https://img.shields.io/github/license/asaayuti/opencode-timeline-cycle.svg)](https://github.com/asaayuti/opencode-timeline-cycle/blob/main/LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/asaayuti/opencode-timeline-cycle.svg)](https://github.com/asaayuti/opencode-timeline-cycle)
 
-Cycle order:
+Press **Alt+O** in OpenCode Desktop to cycle the session timeline detail.
 
 `Messages only` → `Quiet` → `Compact` → `Detailed` → `Everything` → back to the start
+
+## Why
+
+Timeline detail lives in **Settings → General → Timeline detail**. If you switch between quiet, compact, and detailed views often, that is several clicks every time. This plugin adds one shortcut that works from the session.
+
+## Demo
+
+_Demo GIF coming soon._ <!-- ![Alt+O cycles the timeline detail](assets/demo.gif) -->
 
 ## Requirements
 
@@ -14,16 +25,16 @@ Cycle order:
 
 ## Install
 
-From GitHub (available now):
-
-```sh
-opencode plugin add github:asaayuti/opencode-timeline-cycle
-```
-
-From npm (after the package is published):
+From npm:
 
 ```sh
 opencode plugin add opencode-timeline-cycle
+```
+
+From GitHub (development version):
+
+```sh
+opencode plugin add github:asaayuti/opencode-timeline-cycle
 ```
 
 Or add it to the global `opencode.json(c)` so it loads in every Desktop window:
@@ -66,6 +77,16 @@ input[data-action="settings-timeline-detail"]
 These are not a stable public API. The plugin does not make network requests or
 collect telemetry.
 
+## Compatibility
+
+| OpenCode Desktop | Status |
+| --- | --- |
+| 2.4.x | Tested on Linux |
+| Other versions | Not guaranteed |
+
+The plugin is intentionally small. If a Desktop update changes the Settings
+DOM, open an issue with the version and the behavior you see.
+
 ## Development
 
 From a checkout, point OpenCode at the directory:
@@ -89,6 +110,13 @@ The GUI bundle is shipped as a single CommonJS file; there is no build step.
 ```sh
 npm pack
 ```
+
+## Contributing
+
+Issues and pull requests are welcome. Keep the plugin compatible with the
+current OpenCode Desktop release and include the Desktop version in bug reports.
+
+If this saves you a trip to Settings, a star helps others find it.
 
 ## License
 
