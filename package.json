@@ -1,0 +1,40 @@
+{
+  "name": "opencode-timeline-cycle",
+  "version": "0.1.0",
+  "description": "OpenCode Desktop GUI plugin: press Alt+O to cycle the session timeline detail.",
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./gui-experimental": "./gui-experimental.cjs"
+  },
+  "files": [
+    "gui-experimental.cjs",
+    "index.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "opencode-desktop",
+    "timeline",
+    "shortcut",
+    "keybind"
+  ],
+  "author": "Ahmad Sayuti",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/asaayuti/opencode-timeline-cycle.git"
+  },
+  "homepage": "https://github.com/asaayuti/opencode-timeline-cycle#readme",
+  "bugs": {
+    "url": "https://github.com/asaayuti/opencode-timeline-cycle/issues"
+  },
+  "dependencies": {
+    "@opencode/plugin": "^2.4.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
