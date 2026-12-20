@@ -22,7 +22,7 @@ _Illustration of the timeline detail presets, not a screen recording._
 
 ## Requirements
 
-- OpenCode Desktop 2.6.x (gui contract `1.22`)
+- OpenCode Desktop 2.6.x (gui contract `1.21`)
 - The plugin API is still experimental. Desktop updates may change the internal
   timeline control and break this plugin.
 - Older Desktop 2.4.x used the legacy Electron GUI bundle; that host support
@@ -107,11 +107,10 @@ From a checkout, point OpenCode at the directory:
 Files:
 
 ```text
-gui/
-  plugin.toml         Desktop GUI manifest (contract 1.22)
-  init.ts             Window half: Alt+O command, opens + focuses the setting
-  locales/en.json     English strings
-  locales/id.json     Indonesian strings
+plugin.toml           Desktop GUI manifest (contract 1.21)
+init.ts               Window half: Alt+O command, opens + focuses the setting
+locales/en.json       English strings
+locales/id.json       Indonesian strings
 index.ts              Minimal server part; also defines the plugin id
 package.json          npm package metadata and exports
 ```
