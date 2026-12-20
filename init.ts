@@ -100,7 +100,7 @@ export default plugin.defineWindow((ctx) => {
     description: I18n.T("command.extensions.description"),
     keywords: "extensions plugins mcps skills manage addon",
     section: "general",
-    bind: "alt+e",
+    bind: "ctrl+e",
     editable: true,
     run: async () => {
       try {

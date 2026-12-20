@@ -62,7 +62,7 @@ Reload OpenCode if the command does not appear immediately.
   API exposes no way for a plugin to change the host's timeline detail
   setting (the Timeline service is read-only and host settings stores are
   unreachable from a plugin), so 0.2.x stops at opening the setting for you.
-- **Alt+E** opens Settings → Extensions.
+- **Ctrl+E** opens Settings → Extensions.
 - Rebind either command in **Settings → Shortcuts** (plugin id
   `opencode-timeline-cycle`): **Open timeline detail setting** and
   **Open extensions settings**.
@@ -70,11 +70,11 @@ Reload OpenCode if the command does not appear immediately.
 ## How it works
 
 The plugin registers Desktop commands with `bind: "alt+o"` and
-`bind: "alt+e"` via the window half (`plugin.defineWindow`). Alt+O opens
+`bind: "ctrl+e"` via the window half (`plugin.defineWindow`). Alt+O opens
 Settings → General with `Layout.OpenSettings`, polls `App.Route` until the
 settings route is active (falling back to the host `settings.open` command),
 and shows a toast pointing at the Timeline detail row further down the page.
-Alt+E opens Settings → Extensions the same way.
+Ctrl+E opens Settings → Extensions the same way.
 
 Earlier 0.2.x builds tried to focus or reveal the Timeline detail row
 directly (`Layout.Focus`, entry-id navigation) and to probe the host
