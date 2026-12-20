@@ -1,7 +1,16 @@
 import plugin from "@opencode/plugin"
 
-// Native element key of the Timeline detail control on Settings > General.
-const TIMELINE_DETAIL_CONTROL = "settings-timeline-detail"
+// Candidate native element keys of the Timeline detail control on
+// Settings > General (from the host's settings element registry). Layout.Focus
+// is a no-op for unknown keys, so try the plausible ones in order.
+const TIMELINE_DETAIL_CONTROLS = [
+  "settings-timeline-detail",
+  "timeline-detail-control",
+  "timeline-detail-track",
+  "timeline-detail",
+  "timelineDetail",
+  "setting-settings-timeline-detail",
+]
 
 let running = false
 let probed = false
@@ -106,11 +115,12 @@ export default plugin.defineWindow((ctx) => {
         const route = await openGeneralSettings()
 
         if (route && route.kind === "settings") {
-          await waitFrames(0.25)
-          Layout.Focus(TIMELINE_DETAIL_CONTROL)
-          PluginConsole.Log(
-            "[timeline-cycle] focused " + TIMELINE_DETAIL_CONTROL + ", page=" + String(route.settingsPage)
-          )
+          await waitFrames(0.5)
+          for (const key of TIMELINE_DETAIL_CONTROLS) {
+            Layout.Focus(key)
+            PluginConsole.Log("[timeline-cycle] Focus(" + key + ") page=" + String(route.settingsPage))
+            await waitFrames(0.3)
+          }
           Toast.Info(
             I18n.T("toast.opened"),
             I18n.T("toast.opened.description") + " [page: " + String(route.settingsPage || route.kind) + "]"
