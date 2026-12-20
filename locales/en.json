@@ -4,6 +4,7 @@
   "command.extensions": "Open extensions settings",
   "command.extensions.description": "Open Settings > Extensions (MCPs, Plugins, Skills)",
   "toast.opened": "Timeline detail",
-  "toast.opened.description": "Pick a preset with the arrow keys or click: Messages only, Quiet, Compact, Detailed, Everything.",
+  "toast.opened.description": "Scroll down to Timeline detail and click a preset: Messages only, Quiet, Compact, Detailed, Everything.",
+  "toast.extensionsFailed": "Pick Extensions in the Settings nav on the left.",
   "toast.failed": "Could not open the timeline detail setting"
 }

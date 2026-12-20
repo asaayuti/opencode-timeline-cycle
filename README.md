@@ -55,13 +55,13 @@ Reload OpenCode if the command does not appear immediately.
 
 ## Usage
 
-- **Alt+O** opens Settings → General with the Timeline detail control focused.
-  Pick the preset (`Messages only`, `Quiet`, `Compact`, `Detailed`,
-  `Everything`) with the arrow keys or a click.
+- **Alt+O** opens Settings → General. Scroll down to **Timeline detail** and
+  click the preset (`Messages only`, `Quiet`, `Compact`, `Detailed`,
+  `Everything`) — no arrow keys needed.
 - In 0.1.x (Desktop 2.4.x), Alt+O cycled the presets directly. The 2.6.x GUI
   API exposes no way for a plugin to change the host's timeline detail
-  setting, so 0.2.x stops at opening the setting for you — one press instead
-  of digging through Settings.
+  setting (the Timeline service is read-only and host settings stores are
+  unreachable from a plugin), so 0.2.x stops at opening the setting for you.
 - **Alt+E** opens Settings → Extensions.
 - Rebind either command in **Settings → Shortcuts** (plugin id
   `opencode-timeline-cycle`): **Open timeline detail setting** and
@@ -69,21 +69,20 @@ Reload OpenCode if the command does not appear immediately.
 
 ## How it works
 
-The plugin registers a Desktop command with `bind: "alt+o"` via the window
-half (`plugin.defineWindow`). When it runs, it opens Settings → General with
-`Layout.OpenSettings`, waits a frame for the page to mount, then moves keyboard
-focus to the Timeline detail control with `Layout.Focus`.
+The plugin registers Desktop commands with `bind: "alt+o"` and
+`bind: "alt+e"` via the window half (`plugin.defineWindow`). Alt+O opens
+Settings → General with `Layout.OpenSettings`, polls `App.Route` until the
+settings route is active (falling back to the host `settings.open` command),
+and shows a toast pointing at the Timeline detail row further down the page.
+Alt+E opens Settings → Extensions the same way.
 
-The control's internal element key is:
+Earlier 0.2.x builds tried to focus or reveal the Timeline detail row
+directly (`Layout.Focus`, entry-id navigation) and to probe the host
+settings store; on Desktop 2.6.6 none of those reach the row (focus does not
+scroll, unknown page ids land on a blank plugin page, and plugin stores are
+isolated from host stores), so they were removed.
 
-```text
-settings-timeline-detail
-```
-
-This is not a stable public API. The plugin does not make network requests or
-collect telemetry. It also performs a one-time read-only probe of the host
-`rune.settings` store name and logs the result to the plugin console; it never
-writes to host stores.
+The plugin does not make network requests or collect telemetry.
 
 ## Compatibility
 
