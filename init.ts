@@ -14,25 +14,51 @@ const TIMELINE_DETAIL_CONTROLS = [
 
 let running = false
 let probed = false
+let probeSummary = ""
 
 // Read-only probe (once per window): are host-owned stores reachable through
 // the plugin Store API? Names starting with "rune." are the host's own, so
-// this likely returns null or throws; either way we never write to it.
+// this likely returns null or throws; either way we never write to it here.
 function probeStore(Store, PluginConsole) {
-  if (probed) return
+  if (probed) return probeSummary
   probed = true
+  const parts = []
+  for (const name of ["rune.settings", "settings.v3"]) {
+    try {
+      const value = Store.Value(name, null)
+      const got = value && typeof value.Get === "function" ? value.Get() : undefined
+      let summary
+      if (got === null) summary = "null"
+      else if (got === undefined) summary = "undefined"
+      else if (typeof got === "object") summary = "object(" + JSON.stringify(got).length + ")"
+      else summary = typeof got
+      parts.push(name + "=" + summary)
+      PluginConsole.Log(
+        "[timeline-cycle] store read " + name + " -> " + summary +
+          " head=" + String(JSON.stringify(got)).slice(0, 120)
+      )
+    } catch (err) {
+      parts.push(name + "=ERR")
+      PluginConsole.Log(
+        "[timeline-cycle] store read " + name + " failed: " +
+          String((err && err.message) || err).slice(0, 120)
+      )
+    }
+  }
+  probeSummary = parts.join(" ")
+  return probeSummary
+}
+
+function scrollSummary(Layout, PluginConsole) {
   try {
-    const value = Store.Value("rune.settings", null)
-    const got = value && typeof value.Get === "function" ? value.Get() : undefined
-    PluginConsole.Log(
-      "[timeline-cycle] store probe rune.settings -> " +
-        (got === null ? "null" : got === undefined ? "undefined" : typeof got)
-    )
+    const value = Layout.ScrollGet("settings-list")
+    PluginConsole.Log("[timeline-cycle] ScrollGet(settings-list)=" + String(value))
+    return "scroll-list:" + String(value)
   } catch (err) {
     PluginConsole.Log(
-      "[timeline-cycle] store probe rune.settings failed: " +
-        String((err && err.message) || err).slice(0, 120)
+      "[timeline-cycle] ScrollGet failed: " + String((err && err.message) || err)
     )
+    return "scroll-list:ERR"
   }
 }
 
@@ -132,9 +158,10 @@ export default plugin.defineWindow((ctx) => {
       running = true
 
       try {
-        probeStore(Store, PluginConsole)
+        const probe = probeStore(Store, PluginConsole)
 
         const route = await openGeneralSettings()
+        const scroll = scrollSummary(Layout, PluginConsole)
 
         if (route && route.kind === "settings") {
           await waitFrames(0.5)
@@ -145,7 +172,9 @@ export default plugin.defineWindow((ctx) => {
           }
           Toast.Info(
             I18n.T("toast.opened"),
-            I18n.T("toast.opened.description") + " [page: " + String(route.settingsPage || route.kind) + "]"
+            I18n.T("toast.opened.description") +
+              " [page: " + String(route.settingsPage || route.kind) +
+              " | " + probe + " | " + scroll + "]"
           )
         } else {
           PluginConsole.Log(
@@ -153,7 +182,9 @@ export default plugin.defineWindow((ctx) => {
           )
           Toast.Info(
             I18n.T("toast.opened"),
-            I18n.T("toast.opened.description") + " [route: " + String(route && route.kind) + "]"
+            I18n.T("toast.opened.description") +
+              " [route: " + String(route && route.kind) +
+              " | " + probe + " | " + scroll + "]"
           )
         }
       } catch (err) {
