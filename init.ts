@@ -42,13 +42,50 @@ export default plugin.defineWindow((ctx) => {
     }
   }
 
-  function openGeneralSettings() {
+  function currentRoute() {
+    try {
+      return typeof App.Route === "function" ? App.Route() : null
+    } catch (err) {
+      PluginConsole.Log("[timeline-cycle] App.Route failed: " + String((err && err.message) || err))
+      return null
+    }
+  }
+
+  // Navigation is asynchronous: Layout.OpenSettings may only take effect on
+  // a later frame, so poll the route instead of checking it immediately
+  // (an immediate fallback command can toggle Settings shut again).
+  async function waitForSettings(maxSeconds) {
+    const step = 0.2
+    let waited = 0
+    let route = currentRoute()
+    while ((!route || route.kind !== "settings") && waited < maxSeconds) {
+      await waitFrames(step)
+      waited += step
+      route = currentRoute()
+    }
+    return route
+  }
+
+  async function openGeneralSettings() {
     Layout.OpenSettings("general")
-    const route = typeof App.Route === "function" ? App.Route() : null
-    if (route && route.kind === "settings") return true
-    // Fallback: host command that opens Settings (page param is not allowed
-    // on host calls, so this may land on the last/open settings page).
-    return Commands.Run("settings") || Commands.Run("settings.open")
+    let route = await waitForSettings(1.2)
+    if (route && route.kind === "settings") {
+      PluginConsole.Log(
+        "[timeline-cycle] settings open via OpenSettings, page=" + String(route.settingsPage)
+      )
+      return route
+    }
+
+    PluginConsole.Log(
+      "[timeline-cycle] OpenSettings did not open Settings (route=" +
+        String(route && route.kind) +
+        "), trying host commands"
+    )
+    const opened =
+      Commands.Run("settings.open") || Commands.Run("settings") || Commands.Run("settings.openPage")
+    PluginConsole.Log("[timeline-cycle] host command result=" + String(opened))
+    route = await waitForSettings(1.2)
+    return route
   }
 
   ctx.AddCommand({
@@ -66,14 +103,27 @@ export default plugin.defineWindow((ctx) => {
       try {
         probeStore(Store, PluginConsole)
 
-        openGeneralSettings()
+        const route = await openGeneralSettings()
 
-        // The settings page needs a frame to mount before its control can
-        // take focus.
-        await waitFrames(0.35)
-        Layout.Focus(TIMELINE_DETAIL_CONTROL)
-
-        Toast.Info(I18n.T("toast.opened"), I18n.T("toast.opened.description"))
+        if (route && route.kind === "settings") {
+          await waitFrames(0.25)
+          Layout.Focus(TIMELINE_DETAIL_CONTROL)
+          PluginConsole.Log(
+            "[timeline-cycle] focused " + TIMELINE_DETAIL_CONTROL + ", page=" + String(route.settingsPage)
+          )
+          Toast.Info(
+            I18n.T("toast.opened"),
+            I18n.T("toast.opened.description") + " [page: " + String(route.settingsPage || route.kind) + "]"
+          )
+        } else {
+          PluginConsole.Log(
+            "[timeline-cycle] settings not open (route=" + String(route && route.kind) + ")"
+          )
+          Toast.Info(
+            I18n.T("toast.opened"),
+            I18n.T("toast.opened.description") + " [route: " + String(route && route.kind) + "]"
+          )
+        }
       } catch (err) {
         const message = String((err && err.message) || err).slice(0, 200)
         PluginConsole.Error("[timeline-cycle] failed: " + message)
