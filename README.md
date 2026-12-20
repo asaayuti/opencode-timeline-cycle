@@ -62,8 +62,10 @@ Reload OpenCode if the command does not appear immediately.
   API exposes no way for a plugin to change the host's timeline detail
   setting, so 0.2.x stops at opening the setting for you — one press instead
   of digging through Settings.
-- Rebind it in **Settings → Shortcuts** under the command **Open timeline
-  detail setting** (plugin id `opencode-timeline-cycle`).
+- **Alt+E** opens Settings → Extensions.
+- Rebind either command in **Settings → Shortcuts** (plugin id
+  `opencode-timeline-cycle`): **Open timeline detail setting** and
+  **Open extensions settings**.
 
 ## How it works
 

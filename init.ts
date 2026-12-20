@@ -143,4 +143,33 @@ export default plugin.defineWindow((ctx) => {
       }
     },
   })
+
+  ctx.AddCommand({
+    id: "extensions",
+    title: I18n.T("command.extensions"),
+    description: I18n.T("command.extensions.description"),
+    keywords: "extensions plugins mcps skills manage addon",
+    section: "general",
+    bind: "alt+e",
+    editable: true,
+    run: async () => {
+      try {
+        Layout.OpenSettings("extensions")
+        const route = await waitForSettings(1.2)
+        PluginConsole.Log(
+          "[timeline-cycle] extensions route=" +
+            String(route && route.kind) +
+            " page=" +
+            String(route && route.settingsPage)
+        )
+        if (!route || route.kind !== "settings") {
+          Toast.Error(I18n.T("toast.failed"), "route: " + String(route && route.kind))
+        }
+      } catch (err) {
+        const message = String((err && err.message) || err).slice(0, 200)
+        PluginConsole.Error("[timeline-cycle] extensions failed: " + message)
+        Toast.Error(I18n.T("toast.failed"), message)
+      }
+    },
+  })
 })

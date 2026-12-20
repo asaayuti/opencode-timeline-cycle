@@ -1,7 +1,7 @@
 #:schema ./node_modules/@opencode/plugin/gui-experimental/plugin.schema.json
 id = "opencode-timeline-cycle"
 name = "Timeline Cycle"
-version = "0.2.3"
+version = "0.2.4"
 contract = "1.21"
 entry = "init.ts"
 description = "Alt+O opens Settings > General at the Timeline detail control."
