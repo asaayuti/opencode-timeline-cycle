@@ -1,0 +1,7 @@
+{
+  "command.cycle": "Buka setelan detail timeline",
+  "command.cycle.description": "Buka Settings > Umum di kontrol Timeline detail",
+  "toast.opened": "Detail timeline",
+  "toast.opened.description": "Pilih preset dengan tombol panah atau klik: Messages only, Quiet, Compact, Detailed, Everything.",
+  "toast.failed": "Tidak bisa membuka setelan detail timeline"
+}

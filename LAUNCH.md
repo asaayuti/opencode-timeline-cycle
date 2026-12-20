@@ -118,9 +118,9 @@ Post 3:
 ```yaml
 name: OpenCode Timeline Cycle
 repo: https://github.com/asaayuti/opencode-timeline-cycle
-tagline: Cycle the OpenCode Desktop session timeline detail with Alt+O.
-description: OpenCode V2 only. Desktop GUI plugin that cycles the session timeline detail through Messages only, Quiet, Compact, Detailed, and Everything. Experimental; uses internal Desktop selectors.
-min_version: "2.4.0"
+tagline: Jump to the OpenCode Desktop timeline detail setting with Alt+O.
+description: OpenCode V2 only. Desktop GUI plugin that opens Settings > General at the Timeline detail control (Messages only, Quiet, Compact, Detailed, Everything). Experimental; uses an internal Desktop element key.
+min_version: "2.6.0"
 ```
 
 ## Rules

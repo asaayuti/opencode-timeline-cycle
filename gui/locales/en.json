@@ -1,0 +1,7 @@
+{
+  "command.cycle": "Open timeline detail setting",
+  "command.cycle.description": "Open Settings > General at the Timeline detail control",
+  "toast.opened": "Timeline detail",
+  "toast.opened.description": "Pick a preset with the arrow keys or click: Messages only, Quiet, Compact, Detailed, Everything.",
+  "toast.failed": "Could not open the timeline detail setting"
+}

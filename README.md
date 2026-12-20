@@ -5,9 +5,10 @@
 [![license](https://img.shields.io/github/license/asaayuti/opencode-timeline-cycle.svg)](https://github.com/asaayuti/opencode-timeline-cycle/blob/main/LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/asaayuti/opencode-timeline-cycle.svg)](https://github.com/asaayuti/opencode-timeline-cycle)
 
-Press **Alt+O** in OpenCode Desktop to cycle the session timeline detail.
+Press **Alt+O** in OpenCode Desktop to jump straight to the session timeline
+detail setting, then pick a preset with the arrow keys or a click.
 
-`Messages only` → `Quiet` → `Compact` → `Detailed` → `Everything` → back to the start
+`Messages only` · `Quiet` · `Compact` · `Detailed` · `Everything`
 
 ## Why
 
@@ -21,9 +22,11 @@ _Illustration of the timeline detail presets, not a screen recording._
 
 ## Requirements
 
-- OpenCode Desktop 2.4.x (tested with 2.4.2 on Linux)
+- OpenCode Desktop 2.6.x (gui contract `1.22`)
 - The plugin API is still experimental. Desktop updates may change the internal
   timeline control and break this plugin.
+- Older Desktop 2.4.x used the legacy Electron GUI bundle; that host support
+  was removed, so use this version on 2.6.x and the 0.1.x line on 2.4.x.
 
 ## Install
 
@@ -52,38 +55,40 @@ Reload OpenCode if the command does not appear immediately.
 
 ## Usage
 
-- **Alt+O** cycles the timeline detail.
-- The first press after an app or plugin reload opens Settings briefly so the
-  plugin can locate the timeline slider, then returns to the previous session
-  page. Later presses change the timeline without opening Settings.
-- If Settings is already open, Alt+O cycles the slider and closes Settings.
-- Rebind it in **Settings → Shortcuts** under the command **Cycle timeline
-  detail** (plugin id `opencode-timeline-cycle`).
+- **Alt+O** opens Settings → General with the Timeline detail control focused.
+  Pick the preset (`Messages only`, `Quiet`, `Compact`, `Detailed`,
+  `Everything`) with the arrow keys or a click.
+- In 0.1.x (Desktop 2.4.x), Alt+O cycled the presets directly. The 2.6.x GUI
+  API exposes no way for a plugin to change the host's timeline detail
+  setting, so 0.2.x stops at opening the setting for you — one press instead
+  of digging through Settings.
+- Rebind it in **Settings → Shortcuts** under the command **Open timeline
+  detail setting** (plugin id `opencode-timeline-cycle`).
 
 ## How it works
 
-The plugin registers a Desktop command with `bind: "alt+o"`. On first use it
-opens Settings → General, caches a reference to the internal timeline-detail
-slider, and then reuses that slider element for later cycles. It invokes the
-Solid `$$input` handler directly (the element is detached from the DOM after
-Settings closes) and uses the Settings page's own back button to return.
+The plugin registers a Desktop command with `bind: "alt+o"` via the window
+half (`plugin.defineWindow`). When it runs, it opens Settings → General with
+`Layout.OpenSettings`, waits a frame for the page to mount, then moves keyboard
+focus to the Timeline detail control with `Layout.Focus`.
 
-It uses internal selectors:
+The control's internal element key is:
 
 ```text
-input[data-action="settings-timeline-detail"]
-.settings-tab-header
-.settings-back
+settings-timeline-detail
 ```
 
-These are not a stable public API. The plugin does not make network requests or
-collect telemetry.
+This is not a stable public API. The plugin does not make network requests or
+collect telemetry. It also performs a one-time read-only probe of the host
+`rune.settings` store name and logs the result to the plugin console; it never
+writes to host stores.
 
 ## Compatibility
 
 | OpenCode Desktop | Status |
 | --- | --- |
-| 2.4.x | Tested on Linux |
+| 2.6.x | Opens + focuses the setting (0.2.x); no direct preset cycling |
+| 2.4.x | Tested on Linux (0.1.x only; legacy bundle removed from host) |
 | Other versions | Not guaranteed |
 
 The plugin is intentionally small. If a Desktop update changes the Settings
@@ -102,12 +107,16 @@ From a checkout, point OpenCode at the directory:
 Files:
 
 ```text
-gui-experimental.cjs  Desktop GUI command and slider handling
+gui/
+  plugin.toml         Desktop GUI manifest (contract 1.22)
+  init.ts             Window half: Alt+O command, opens + focuses the setting
+  locales/en.json     English strings
+  locales/id.json     Indonesian strings
 index.ts              Minimal server part; also defines the plugin id
 package.json          npm package metadata and exports
 ```
 
-The GUI bundle is shipped as a single CommonJS file; there is no build step.
+There is no build step; Desktop loads the GUI folder directly.
 
 ```sh
 npm pack
