@@ -76,24 +76,46 @@ export default plugin.defineWindow((ctx) => {
   }
 
   async function openGeneralSettings() {
-    Layout.OpenSettings("general")
+    // No-arg OpenSettings opens Settings at the top (documented behavior);
+    // host page ids like "general" are not plugin pages and may be ignored.
+    Layout.OpenSettings()
     let route = await waitForSettings(1.2)
-    if (route && route.kind === "settings") {
+
+    if (!route || route.kind !== "settings") {
       PluginConsole.Log(
-        "[timeline-cycle] settings open via OpenSettings, page=" + String(route.settingsPage)
+        "[timeline-cycle] OpenSettings() did not open Settings (route=" +
+          String(route && route.kind) +
+          "), trying host commands"
       )
-      return route
+      const opened = Commands.Run("settings.open") || Commands.Run("settings")
+      PluginConsole.Log("[timeline-cycle] host command result=" + String(opened))
+      route = await waitForSettings(1.2)
     }
 
-    PluginConsole.Log(
-      "[timeline-cycle] OpenSettings did not open Settings (route=" +
-        String(route && route.kind) +
-        "), trying host commands"
-    )
-    const opened =
-      Commands.Run("settings.open") || Commands.Run("settings") || Commands.Run("settings.openPage")
-    PluginConsole.Log("[timeline-cycle] host command result=" + String(opened))
-    route = await waitForSettings(1.2)
+    if (route && route.kind === "settings") {
+      PluginConsole.Log(
+        "[timeline-cycle] settings open, page=" + String(route.settingsPage)
+      )
+      // Reveal attempt: the settings search index addresses this row as
+      // "settings-timeline-detail"; OpenSettings may resolve entry ids the
+      // same way search-result navigation does (scroll + mount the row).
+      Layout.OpenSettings("settings-timeline-detail")
+      await waitFrames(0.4)
+      route = currentRoute() || route
+      try {
+        PluginConsole.Log(
+          "[timeline-cycle] ScrollGet(settings-list)=" +
+            String(Layout.ScrollGet("settings-list")) +
+            " ScrollGet(settings-general-section)=" +
+            String(Layout.ScrollGet("settings-general-section"))
+        )
+      } catch (err) {
+        PluginConsole.Log(
+          "[timeline-cycle] ScrollGet probe failed: " + String((err && err.message) || err)
+        )
+      }
+    }
+
     return route
   }
 
