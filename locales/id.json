@@ -1,10 +1,17 @@
 {
-  "command.cycle": "Buka setelan detail timeline",
-  "command.cycle.description": "Buka Settings > Umum di kontrol Timeline detail",
+  "command.cycle": "Putar detail timeline",
+  "command.cycle.description": "Putar tampilan timeline sesi: Hanya teks, Diam, Kompak, Terperinci, Semuanya",
   "command.extensions": "Buka setelan extensions",
-  "command.extensions.description": "Buka Settings > Extensions (MCP, Plugins, Skills)",
-  "toast.opened": "Detail timeline",
-  "toast.opened.description": "Scroll ke bawah ke Timeline detail, lalu klik preset: Messages only, Quiet, Compact, Detailed, Everything.",
+  "command.extensions.description": "Buka Settings > Extensions, atau kembali saat sudah terbuka",
+  "preset.everything": "Semuanya",
+  "preset.detailed": "Terperinci",
+  "preset.compact": "Kompak",
+  "preset.quiet": "Diam",
+  "preset.text-only": "Hanya teks",
+  "toast.cycled": "Detail garis waktu: {{preset}}",
+  "toast.cycled.description": "Detail garis waktu diubah ke {{preset}}.",
+  "toast.fallback": "Detail garis waktu tidak berubah",
+  "toast.fallback.description": "Membuka Settings > Umum sebagai gantinya; pilih preset di bagian Detail garis waktu.",
   "toast.extensionsFailed": "Pilih Extensions di navigasi Settings sebelah kiri.",
-  "toast.failed": "Tidak bisa membuka setelan detail timeline"
+  "toast.failed": "Tidak bisa mengubah detail timeline"
 }

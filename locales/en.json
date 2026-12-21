@@ -1,10 +1,17 @@
 {
-  "command.cycle": "Open timeline detail setting",
-  "command.cycle.description": "Open Settings > General at the Timeline detail control",
+  "command.cycle": "Cycle timeline detail",
+  "command.cycle.description": "Cycle the session timeline: Messages only, Quiet, Compact, Detailed, Everything",
   "command.extensions": "Open extensions settings",
-  "command.extensions.description": "Open Settings > Extensions (MCPs, Plugins, Skills)",
-  "toast.opened": "Timeline detail",
-  "toast.opened.description": "Scroll down to Timeline detail and click a preset: Messages only, Quiet, Compact, Detailed, Everything.",
+  "command.extensions.description": "Open Settings > Extensions, or return when they are open",
+  "preset.everything": "Everything",
+  "preset.detailed": "Detailed",
+  "preset.compact": "Compact",
+  "preset.quiet": "Quiet",
+  "preset.text-only": "Messages only",
+  "toast.cycled": "Timeline detail: {{preset}}",
+  "toast.cycled.description": "Timeline detail switched to {{preset}}.",
+  "toast.fallback": "Timeline detail wasn't changed",
+  "toast.fallback.description": "Opened Settings > General instead; pick a preset under Timeline detail.",
   "toast.extensionsFailed": "Pick Extensions in the Settings nav on the left.",
-  "toast.failed": "Could not open the timeline detail setting"
+  "toast.failed": "Could not change timeline detail"
 }

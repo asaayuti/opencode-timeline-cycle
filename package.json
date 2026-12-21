@@ -1,7 +1,7 @@
 {
   "name": "opencode-timeline-cycle",
-  "version": "0.2.8",
-  "description": "OpenCode Desktop GUI plugin: press Alt+O to jump to the session timeline detail setting.",
+  "version": "0.3.2",
+  "description": "OpenCode Desktop GUI plugin: press Alt+O to cycle the session timeline detail preset.",
   "type": "module",
   "exports": {
     ".": "./index.ts",
