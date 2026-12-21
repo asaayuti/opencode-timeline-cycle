@@ -11,7 +11,8 @@ post from your own account. Read each community's self-promotion rules first.
 - [ ] Pin the repository on your GitHub profile.
 - [ ] Set a social preview image in the GitHub repository settings.
 - [ ] Check that `opencode plugin add opencode-timeline-cycle` works on a clean
-      config.
+      config with `experimental.mcp_apps: true` and OpenCode Desktop 2.6.6+.
+      Without the flag, Alt+O only falls back to opening Settings > General.
 
 ## r/opencode
 
@@ -35,9 +36,17 @@ Body:
 >
 > Repo: https://github.com/asaayuti/opencode-timeline-cycle
 >
-> It is experimental and uses the Settings slider internally. The first Alt+O
-> after a reload opens Settings once to grab the control, then returns to the
-> session; later presses are instant. Feedback and bug reports welcome.
+> Requirements: OpenCode Desktop 2.6.6+ and
+> `"experimental": { "mcp_apps": true }` in `opencode.json`. The plugin uses
+> OpenCode's own rune settings tools to read and set the preset, and declares
+> `server-write` so Desktop asks you to trust it once. Each Alt+O press updates
+> Settings → General → Timeline detail and the timeline immediately.
+>
+> It also adds **Ctrl+E** to open Settings → Extensions (press it again to go
+> back). If the host tool is unavailable, Alt+O falls back to opening
+> Settings → General without changing the preset. The plugin API is still
+> experimental, so Desktop updates may break it. Feedback and bug reports
+> welcome.
 
 ## r/opencodeCLI
 
@@ -60,9 +69,10 @@ Body:
 >
 > https://github.com/asaayuti/opencode-timeline-cycle
 >
-> It is a GUI-only plugin (OpenCode V2 Desktop), experimental, and depends on
-> Desktop's internal Settings selectors. I would appreciate feedback from other
-> Desktop users, especially on macOS/Windows.
+> It is a GUI-only plugin for OpenCode Desktop 2.6.6+, experimental, and needs
+> `experimental.mcp_apps: true` in `opencode.json` so it can call the host's
+> rune settings tools. It also adds Ctrl+E for Settings → Extensions. I would
+> appreciate feedback from other Desktop users, especially on macOS/Windows.
 
 ## X / Twitter thread
 
@@ -85,8 +95,10 @@ Post 2:
 >
 > Repo: https://github.com/asaayuti/opencode-timeline-cycle
 >
-> Experimental, uses the Desktop Settings control internally. First press after
-> a reload grabs the slider; later presses are instant.
+> OpenCode Desktop 2.6.6+ only. Enable `experimental.mcp_apps: true` in
+> `opencode.json`, install, then press Alt+O from a session to cycle the
+> preset. Ctrl+E opens Settings → Extensions. Experimental, uses OpenCode's
+> rune settings tools internally.
 
 Post 3:
 
@@ -96,9 +108,13 @@ Post 3:
 ## Discord (OpenCode community)
 
 > Made a small OpenCode Desktop plugin: **Alt+O** cycles the session timeline
-> detail (Messages only / Quiet / Compact / Detailed / Everything). The first
-> press after a reload opens Settings once to grab the slider, then returns to
-> the session; later presses are instant.
+> detail (Messages only / Quiet / Compact / Detailed / Everything), and
+> **Ctrl+E** opens Settings → Extensions (press again to go back).
+>
+> Requirements: OpenCode Desktop 2.6.6+ and `"experimental": { "mcp_apps": true }`
+> in `opencode.json`. Each press changes the preset directly through the host's
+> rune settings tools; if those are unavailable, Alt+O falls back to opening
+> Settings → General without changing the preset.
 >
 > [GIF]
 >
@@ -118,9 +134,9 @@ Post 3:
 ```yaml
 name: OpenCode Timeline Cycle
 repo: https://github.com/asaayuti/opencode-timeline-cycle
-tagline: Jump to the OpenCode Desktop timeline detail setting with Alt+O.
-description: OpenCode V2 only. Desktop GUI plugin that opens Settings > General at the Timeline detail control (Messages only, Quiet, Compact, Detailed, Everything). Experimental; uses an internal Desktop element key.
-min_version: "2.6.0"
+tagline: Cycle the OpenCode Desktop timeline detail with Alt+O.
+description: OpenCode Desktop 2.6.6+ (GUI contract 1.22) only. Cycles the timeline detail presets (Messages only, Quiet, Compact, Detailed, Everything) with Alt+O through the host rune MCP settings tools; requires experimental.mcp_apps true. Also adds Ctrl+E for Settings > Extensions. Experimental.
+min_version: "2.6.6"
 ```
 
 ## Rules

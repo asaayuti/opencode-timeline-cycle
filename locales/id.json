@@ -13,5 +13,6 @@
   "toast.fallback": "Detail garis waktu tidak berubah",
   "toast.fallback.description": "Membuka Settings > Umum sebagai gantinya; pilih preset di bagian Detail garis waktu.",
   "toast.extensionsFailed": "Pilih Extensions di navigasi Settings sebelah kiri.",
+  "toast.extensionsError": "Tidak bisa membuka setelan extensions",
   "toast.failed": "Tidak bisa mengubah detail timeline"
 }

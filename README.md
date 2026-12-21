@@ -26,7 +26,7 @@ _Illustration of the timeline detail presets, not a screen recording._
 
 ## Requirements
 
-- OpenCode Desktop 2.6.x (gui contract `1.21`)
+- OpenCode Desktop 2.6.6+ (gui contract `1.22`)
 - `experimental.mcp_apps: true` in `opencode.json`. The plugin uses the host's own
   `rune` MCP tools (`settings_get`, `settings_set`) through the local server. Desktop's
   app-call route that reaches them is gated by this flag.
@@ -35,7 +35,7 @@ _Illustration of the timeline detail presets, not a screen recording._
 - The plugin API is still experimental. Desktop updates may change the settings or MCP
   surfaces and break this plugin.
 - Older Desktop 2.4.x used the legacy Electron GUI bundle; that host support was removed,
-  so use this version on 2.6.x and the 0.1.x line on 2.4.x.
+  so use this version on 2.6.6+ and the 0.1.x line on 2.4.x.
 
 ## Install
 
@@ -97,7 +97,7 @@ timeline update together. A custom mix has no preset position; the next press ch
 
 | OpenCode Desktop | Status |
 | --- | --- |
-| 2.6.x | Direct preset cycling (0.3.x) |
+| 2.6.6+ (contract `1.22`) | Direct preset cycling (0.3.x) |
 | 2.4.x | Tested on Linux (0.1.x only; legacy bundle removed from host) |
 | Other versions | Not guaranteed |
 
@@ -117,7 +117,7 @@ From a checkout, point OpenCode at the directory:
 Files:
 
 ```text
-plugin.toml           Desktop GUI manifest (contract 1.21)
+plugin.toml           Desktop GUI manifest (contract 1.22)
 init.ts               Window half: Alt+O cycle and Ctrl+E Extensions commands
 index.ts              Minimal server part; also defines the plugin id
 locales/en.json       English strings

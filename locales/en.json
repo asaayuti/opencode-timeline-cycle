@@ -13,5 +13,6 @@
   "toast.fallback": "Timeline detail wasn't changed",
   "toast.fallback.description": "Opened Settings > General instead; pick a preset under Timeline detail.",
   "toast.extensionsFailed": "Pick Extensions in the Settings nav on the left.",
+  "toast.extensionsError": "Could not open extensions settings",
   "toast.failed": "Could not change timeline detail"
 }

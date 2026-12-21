@@ -151,9 +151,10 @@ export default plugin.defineWindow((ctx) => {
   const PluginConsole = ctx.GetService("Console")
 
   async function waitFrames(seconds) {
-    if (typeof task !== "undefined" && task && typeof task.wait === "function") {
-      await task.wait(seconds)
+    if (typeof task === "undefined" || !task || typeof task.wait !== "function") {
+      throw new Error("Host task.wait is unavailable")
     }
+    await task.wait(seconds)
   }
 
   function currentRoute() {
@@ -184,19 +185,24 @@ export default plugin.defineWindow((ctx) => {
     let route = await waitForSettings(1.2)
     if (route && route.kind === "settings") return route
 
+    // Re-check before the fallback: the host "settings" command toggles
+    // Settings, so running it while Settings is already open would close it.
+    route = currentRoute()
+    if (route && route.kind === "settings") return route
+
     PluginConsole.Log(
       "[timeline-cycle] OpenSettings(" + String(pageId) + ") did not open Settings (route=" +
         String(route && route.kind) +
-        "), trying host commands"
+        "), trying host command"
     )
-    const opened = Commands.Run("settings.open") || Commands.Run("settings")
+    const opened = Commands.Run("settings")
     PluginConsole.Log("[timeline-cycle] host command result=" + String(opened))
     route = await waitForSettings(1.2)
     return route
   }
 
   async function leaveSettings() {
-    const backed = Commands.Run("back") || Commands.Run("common.goBack")
+    const backed = Commands.Run("back")
     if (!backed) return false
 
     const step = 0.15
@@ -331,7 +337,7 @@ export default plugin.defineWindow((ctx) => {
         if (route && route.kind === "settings" && route.settingsPage === "extensions") return
 
         if (!route || route.kind !== "settings") {
-          Toast.Error(I18n.T("toast.failed"), "route: " + String(route && route.kind))
+          Toast.Error(I18n.T("toast.extensionsError"), "route: " + String(route && route.kind))
           return
         }
 
@@ -345,7 +351,7 @@ export default plugin.defineWindow((ctx) => {
       } catch (err) {
         const message = String((err && err.message) || err).slice(0, 200)
         PluginConsole.Error("[timeline-cycle] extensions failed: " + message)
-        Toast.Error(I18n.T("toast.failed"), message)
+        Toast.Error(I18n.T("toast.extensionsError"), message)
       } finally {
         toggling = false
       }
