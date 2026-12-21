@@ -236,7 +236,10 @@ export default plugin.defineWindow((ctx) => {
   }
 
   async function callRune(session, name, args) {
-    const options = session.serverId ? { server: session.serverId } : undefined
+    const options = {
+      ...(session.serverId ? { server: session.serverId } : {}),
+      ...(session.directory ? { directory: session.directory } : {}),
+    }
     const response = await Server.RequestAsync(
       "POST",
       "/api/experimental/mcp/rune/app/call",
