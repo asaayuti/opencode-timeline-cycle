@@ -1,8 +1,12 @@
 import plugin from "@opencode/plugin"
+import ui from "@opencode/ui"
 
 const CATEGORY_KEYS = ["shell", "edit", "thinking", "subagents", "notices", "tools", "commentary"]
 const DETAIL_KEYS = new Set(["shell", "edit", "thinking"])
 const CYCLE_ORDER = ["text-only", "quiet", "compact", "detailed", "everything"]
+const PRESET_IDS = new Set(CYCLE_ORDER)
+const DEFAULT_TOGGLE = { first: "text-only", second: "everything" }
+const SETTINGS_PAGE_ID = "timeline-cycle"
 
 // Mirrors `Detail::PRESETS` in Desktop's opencode-runtime/src/detail.rs.
 const PRESETS = {
@@ -82,12 +86,25 @@ function currentPreset(detail) {
   return null
 }
 
-function nextPreset(detail) {
+function normalizeToggle(value) {
+  const first =
+    value && PRESET_IDS.has(value.first) ? value.first : DEFAULT_TOGGLE.first
+  const second =
+    value && PRESET_IDS.has(value.second) ? value.second : DEFAULT_TOGGLE.second
+  if (first !== second) return { first: first, second: second }
+  if (first !== DEFAULT_TOGGLE.first) {
+    return { first: DEFAULT_TOGGLE.first, second: second }
+  }
+  return { first: DEFAULT_TOGGLE.first, second: DEFAULT_TOGGLE.second }
+}
+
+function nextPreset(detail, toggle) {
+  const config = normalizeToggle(toggle)
   const current = currentPreset(detail)
-  // A custom mix has no position on the scale; Desktop's slider treats it as
-  // the middle stop, so the next step lands on Detailed.
-  if (!current) return "detailed"
-  return CYCLE_ORDER[(CYCLE_ORDER.indexOf(current) + 1) % CYCLE_ORDER.length]
+  // The second preset is the "on" side: from the first preset, any other
+  // preset, or a custom mix, Alt+O opens it; pressing again returns to the
+  // first preset.
+  return current === config.second ? config.first : config.second
 }
 
 function mcpText(result) {
@@ -107,7 +124,9 @@ function unwrapRuneResponse(response) {
         response.json &&
         (response.json.message || response.json.error)) ||
       "HTTP " + String(response && response.status)
-    throw new Error(message)
+    const err = new Error(message)
+    if (response && typeof response.status === "number") err.status = response.status
+    throw err
   }
 
   let body = response.json
@@ -148,7 +167,36 @@ export default plugin.defineWindow((ctx) => {
   const App = ctx.GetService("App")
   const Sessions = ctx.GetService("Sessions")
   const Server = ctx.GetService("Server")
+  const Store = ctx.GetService("Store")
   const PluginConsole = ctx.GetService("Console")
+
+  const toggleStore = Store.Value("toggle", {
+    first: DEFAULT_TOGGLE.first,
+    second: DEFAULT_TOGGLE.second,
+  })
+  const settingsChanged = ctx.CreateSignal()
+  toggleStore.Changed.Connect(() => settingsChanged.Fire())
+
+  function readToggle() {
+    return normalizeToggle(toggleStore.Get())
+  }
+
+  function setToggle(next) {
+    toggleStore.Set(normalizeToggle(next))
+  }
+
+  function changeToggle(field, value) {
+    if (!PRESET_IDS.has(value)) return
+    const current = readToggle()
+    if (current[field] === value) return
+    const next = { first: current.first, second: current.second }
+    next[field] = value
+    if (next.first === next.second) {
+      const other = field === "first" ? "second" : "first"
+      next[other] = current[field]
+    }
+    setToggle(next)
+  }
 
   async function waitFrames(seconds) {
     if (typeof task === "undefined" || !task || typeof task.wait !== "function") {
@@ -216,29 +264,95 @@ export default plugin.defineWindow((ctx) => {
     return !route || route.kind !== "settings"
   }
 
-  function pickSession() {
+  function collectSessions() {
+    const seen = new Set()
+    const ordered = []
+    const add = (session) => {
+      if (!session || !session.id) return
+      const key = String(session.serverId || "") + "\0" + String(session.id)
+      if (seen.has(key)) return
+      seen.add(key)
+      ordered.push(session)
+    }
+
     try {
       const routed = typeof Sessions.Routed === "function" ? Sessions.Routed() : null
-      if (routed && routed.id) return routed
+      add(routed)
     } catch (err) {
       PluginConsole.Log("[timeline-cycle] Sessions.Routed failed: " + String((err && err.message) || err))
     }
+
     for (const method of ["Open", "List"]) {
       try {
         if (typeof Sessions[method] !== "function") continue
         const list = Sessions[method]()
-        if (Array.isArray(list) && list.length > 0 && list[0] && list[0].id) return list[0]
+        if (!Array.isArray(list)) continue
+        const items =
+          method === "List"
+            ? list.slice().sort((a, b) => (Number(b && b.updated) || 0) - (Number(a && a.updated) || 0))
+            : list
+        for (const item of items) add(item)
       } catch (err) {
         PluginConsole.Log("[timeline-cycle] Sessions." + method + " failed: " + String((err && err.message) || err))
       }
     }
-    return null
+
+    return ordered
   }
 
-  async function callRune(session, name, args) {
+  function collectTargets() {
+    const sessions = collectSessions()
+    if (sessions.length === 0) return []
+
+    const route = currentRoute()
+    const primaryServer =
+      (route && route.server) ||
+      (sessions[0] && sessions[0].serverId) ||
+      ""
+    const fallbackSession =
+      sessions.find((s) => String(s.serverId || "") === String(primaryServer)) ||
+      sessions[0]
+
+    const seen = new Set()
+    const targets = []
+    const addTarget = (session, directory) => {
+      if (!session || !session.id) return
+      const dir = typeof directory === "string" ? directory : ""
+      const key = String(session.serverId || "") + "\0" + dir
+      if (seen.has(key)) return
+      seen.add(key)
+      targets.push({ session, directory: dir })
+    }
+
+    // On a draft ("New session") route, Sessions.Routed() is null, so try the
+    // active route's directory first before falling back to other sessions.
+    if (route && route.directory) {
+      addTarget(fallbackSession, route.directory)
+    }
+    for (const session of sessions) {
+      addTarget(session, session.directory)
+    }
+    return targets
+  }
+
+  function isRetryableRuneError(err) {
+    const status = err && typeof err.status === "number" ? err.status : 0
+    if (status === 403 || status === 404) return true
+    const message = String((err && err.message) || err)
+    return /has no tool .* its app can call/i.test(message) || /session not found/i.test(message)
+  }
+
+  async function callRune(target, name, args) {
+    const session = target.session
+    const directory = target.directory
     const options = {
       ...(session.serverId ? { server: session.serverId } : {}),
-      ...(session.directory ? { directory: session.directory } : {}),
+      ...(directory
+        ? {
+            directory,
+            headers: { "x-opencode-directory": encodeURIComponent(directory) },
+          }
+        : {}),
     }
     const response = await Server.RequestAsync(
       "POST",
@@ -253,26 +367,177 @@ export default plugin.defineWindow((ctx) => {
     return unwrapRuneResponse(response)
   }
 
-  async function cycleTimeline() {
-    const session = pickSession()
-    if (!session) throw new Error("No session is open")
+  async function toggleTimeline() {
+    const targets = collectTargets()
+    if (targets.length === 0) throw new Error("No session is open")
 
-    const current = await callRune(session, "settings_get", { section: "timelineDetail" })
+    let lastErr = null
+    let winner = null
+    let current = null
+    for (const target of targets) {
+      try {
+        current = await callRune(target, "settings_get", { section: "timelineDetail" })
+        winner = target
+        break
+      } catch (err) {
+        lastErr = err
+        if (!isRetryableRuneError(err)) throw err
+        PluginConsole.Log(
+          "[timeline-cycle] rune settings_get skipped for dir=" +
+            String(target.directory || "<none>") +
+            ": " +
+            String((err && err.message) || err)
+        )
+      }
+    }
+    if (!winner) throw lastErr || new Error("No session with Rune settings access is open")
+
     const detail = current && typeof current === "object" ? current.settings : null
     if (!detail) throw new Error("Could not read timelineDetail")
 
-    const next = nextPreset(detail)
-    await callRune(session, "settings_set", {
+    const next = nextPreset(detail, readToggle())
+    await callRune(winner, "settings_set", {
       patch: { timelineDetail: PRESETS[next] },
     })
     return next
   }
 
+  ctx.AddSettingsPage({
+    id: SETTINGS_PAGE_ID,
+    title: I18n.T("settings.title"),
+    description: I18n.T("settings.description"),
+    icon: "sliders",
+    entries: [
+      {
+        id: "timeline-cycle-first",
+        title: I18n.T("settings.search.first"),
+        description: I18n.T("settings.presets.first.description"),
+        keywords:
+          "timeline detail garis waktu toggle alih preset messages only hanya teks everything semuanya quiet diam compact kompak detailed terperinci alt+o shortcut pintasan first pertama",
+      },
+      {
+        id: "timeline-cycle-second",
+        title: I18n.T("settings.search.second"),
+        description: I18n.T("settings.presets.second.description"),
+        keywords:
+          "timeline detail garis waktu toggle alih preset messages only hanya teks everything semuanya quiet diam compact kompak detailed terperinci alt+o shortcut pintasan second kedua",
+      },
+      {
+        id: "timeline-cycle-shortcut",
+        title: I18n.T("settings.search.shortcut"),
+        description: I18n.T("settings.shortcut.description"),
+        keywords:
+          "timeline detail garis waktu toggle alih alt+o shortcut pintasan keybind rebind tombol",
+      },
+      {
+        id: "timeline-cycle-reset",
+        title: I18n.T("settings.search.reset"),
+        description: I18n.T("settings.reset.description"),
+        keywords:
+          "timeline detail garis waktu toggle alih reset defaults bawaan messages only hanya teks everything semuanya alt+o",
+      },
+    ],
+    render: (view) =>
+      view.Memo(
+        "timeline-cycle-settings",
+        String(toggleStore.Version()) +
+          ":" +
+          String(settingsChanged.Version()) +
+          ":" +
+          String(I18n.Locale().id),
+        () => {
+          const toggle = readToggle()
+          const options = CYCLE_ORDER.map((id) => ({
+            value: id,
+            label: I18n.T(PRESET_LABEL_KEYS[id]),
+          }))
+          const defaults =
+            toggle.first === DEFAULT_TOGGLE.first && toggle.second === DEFAULT_TOGGLE.second
+          return ui.col(
+            { key: "timeline-cycle-page", w: "full", minW: 0, gap: 16 },
+            [
+              ui.settingsList(
+                { key: "timeline-cycle-presets" },
+                [
+                  ui.settingsRow(
+                    {
+                      id: "timeline-cycle-first",
+                      title: I18n.T("settings.presets.first.title"),
+                      description: I18n.T("settings.presets.first.description"),
+                    },
+                    ui.select({
+                      key: "timeline-cycle-first-select",
+                      label: I18n.T("settings.presets.first.title"),
+                      value: toggle.first,
+                      maxW: 220,
+                      options: options,
+                      onChange: view.Handler((event) => changeToggle("first", event && event.value)),
+                    })
+                  ),
+                  ui.settingsRow(
+                    {
+                      id: "timeline-cycle-second",
+                      title: I18n.T("settings.presets.second.title"),
+                      description: I18n.T("settings.presets.second.description"),
+                    },
+                    ui.select({
+                      key: "timeline-cycle-second-select",
+                      label: I18n.T("settings.presets.second.title"),
+                      value: toggle.second,
+                      maxW: 220,
+                      options: options,
+                      onChange: view.Handler((event) => changeToggle("second", event && event.value)),
+                    })
+                  ),
+                  ui.settingsRow(
+                    {
+                      id: "timeline-cycle-shortcut",
+                      title: I18n.T("settings.shortcut.title"),
+                      description: I18n.T("settings.shortcut.description"),
+                    },
+                    ui.keybind({ command: "opencode-timeline-cycle.cycle" })
+                  ),
+                  ui.settingsRow(
+                    {
+                      id: "timeline-cycle-reset",
+                      title: I18n.T("settings.reset.title"),
+                      description: I18n.T("settings.reset.description"),
+                    },
+                    ui.button({
+                      key: "timeline-cycle-reset-button",
+                      text: I18n.T("settings.reset.button"),
+                      size: "small",
+                      variant: "ghost",
+                      disabled: defaults,
+                      onPress: view.Handler(() => {
+                        setToggle({
+                          first: DEFAULT_TOGGLE.first,
+                          second: DEFAULT_TOGGLE.second,
+                        })
+                      }),
+                    })
+                  ),
+                ]
+              ),
+              ui.text(I18n.T("settings.swapNote"), {
+                key: "timeline-cycle-swap-note",
+                w: "full",
+                size: 12,
+                lineHeight: 17,
+                color: "text-weak",
+                wrap: true,
+              }),
+            ]
+          )
+        }
+      ),
+  })
+
   ctx.AddCommand({
     id: "cycle",
     title: I18n.T("command.cycle"),
     description: I18n.T("command.cycle.description"),
-    keywords: "timeline detail verbosity quiet compact detailed everything pesan",
+    keywords: "timeline detail toggle verbosity messages only everything quiet compact detailed",
     section: "session",
     bind: "alt+o",
     editable: true,
@@ -281,13 +546,13 @@ export default plugin.defineWindow((ctx) => {
       running = true
 
       try {
-        const next = await cycleTimeline()
+        const next = await toggleTimeline()
         const label = I18n.T(PRESET_LABEL_KEYS[next])
         Toast.Info(I18n.T("toast.cycled", { preset: label }), I18n.T("toast.cycled.description", { preset: label }))
         PluginConsole.Log("[timeline-cycle] timeline detail -> " + next)
       } catch (err) {
         const message = String((err && err.message) || err).slice(0, 200)
-        PluginConsole.Error("[timeline-cycle] direct cycle failed: " + message)
+        PluginConsole.Error("[timeline-cycle] direct toggle failed: " + message)
 
         // Keep the previous fallback: if the host tool is unavailable (older
         // Desktop, MCP Apps flag off, or denied), open Settings > General.

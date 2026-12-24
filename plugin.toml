@@ -5,4 +5,7 @@ version = "0.3.2"
 contract = "1.22"
 entry = "init.ts"
 capabilities = ["server-write"]
-description = "Alt+O cycles Settings > General's Timeline detail preset directly."
+description = "Alt+O toggles Settings > General's Timeline detail between two presets (default: Messages only and Everything)."
+
+[[stores]]
+name = "toggle"
