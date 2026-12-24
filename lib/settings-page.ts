@@ -82,6 +82,26 @@ export function registerSettingsPage(ctx, I18n, toggle) {
     }
   )
 
+  ctx.AddSetting({
+    id: "buttons",
+    title: I18n.T("settings.buttons.title"),
+    description: I18n.T("settings.buttons.description"),
+    keywords:
+      "timeline detail garis waktu icon button cycle previous next message show hide toggle tampilkan sembunyikan tombol",
+    render: (view) =>
+      view.Memo(
+        "timeline-cycle-buttons-setting",
+        String(toggle.changed.Version()) + ":" + String(I18n.Locale().id),
+        () =>
+          ui.switch({
+            key: "timeline-cycle-buttons-plugin-switch",
+            label: I18n.T("settings.buttons.title"),
+            checked: toggle.read().buttons,
+            onChange: view.Handler((event) => toggle.setButtons(Boolean(event && event.checked))),
+          })
+      ),
+  })
+
   ctx.AddSettingsPage({
     id: SETTINGS_PAGE_ID,
     title: I18n.T("settings.title"),
