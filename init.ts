@@ -1,11 +1,12 @@
 import plugin from "@opencode/plugin"
 import { PRESET_LABEL_KEYS, PRESETS, nextPreset } from "./lib/presets.ts"
+import { registerCycleCommand } from "./lib/cycle-command.ts"
+import { registerComposerButton } from "./lib/composer-button.ts"
 import { registerSettingsPage } from "./lib/settings-page.ts"
 import { callRune, isRetryableRuneError } from "./lib/rune.ts"
 import { createToggleState } from "./lib/toggle-state.ts"
 
 let running = false
-let toggling = false
 
 export default plugin.defineWindow((ctx) => {
   const Layout = ctx.GetService("Layout")
@@ -70,21 +71,6 @@ export default plugin.defineWindow((ctx) => {
     PluginConsole.Log("[timeline-cycle] host command result=" + String(opened))
     route = await waitForSettings(1.2)
     return route
-  }
-
-  async function leaveSettings() {
-    const backed = Commands.Run("back")
-    if (!backed) return false
-
-    const step = 0.15
-    let waited = 0
-    let route = currentRoute()
-    while (route && route.kind === "settings" && waited < 1.2) {
-      await waitFrames(step)
-      waited += step
-      route = currentRoute()
-    }
-    return !route || route.kind !== "settings"
   }
 
   function collectSessions() {
@@ -193,96 +179,38 @@ export default plugin.defineWindow((ctx) => {
     return next
   }
 
-  ctx.AddCommand({
-    id: "cycle",
-    title: I18n.T("command.cycle"),
-    description: I18n.T("command.cycle.description"),
-    keywords: "timeline detail switch toggle verbosity messages only everything quiet compact detailed all some two semua sebagian dua",
-    section: "session",
-    bind: "alt+o",
-    editable: true,
-    run: async () => {
-      if (running) return
-      running = true
+  async function runCycle() {
+    if (running) return
+    running = true
 
+    try {
+      const next = await toggleTimeline()
+      const label = I18n.T(PRESET_LABEL_KEYS[next])
+      Toast.Info(I18n.T("toast.cycled", { preset: label }), I18n.T("toast.cycled.description", { preset: label }))
+      PluginConsole.Log("[timeline-cycle] timeline detail -> " + next)
+    } catch (err) {
+      const message = String((err && err.message) || err).slice(0, 200)
+      PluginConsole.Error("[timeline-cycle] direct toggle failed: " + message)
+
+      // Keep the previous fallback: if the host tool is unavailable (older
+      // Desktop, MCP Apps flag off, or denied), open Settings > General.
       try {
-        const next = await toggleTimeline()
-        const label = I18n.T(PRESET_LABEL_KEYS[next])
-        Toast.Info(I18n.T("toast.cycled", { preset: label }), I18n.T("toast.cycled.description", { preset: label }))
-        PluginConsole.Log("[timeline-cycle] timeline detail -> " + next)
-      } catch (err) {
-        const message = String((err && err.message) || err).slice(0, 200)
-        PluginConsole.Error("[timeline-cycle] direct toggle failed: " + message)
-
-        // Keep the previous fallback: if the host tool is unavailable (older
-        // Desktop, MCP Apps flag off, or denied), open Settings > General.
-        try {
-          const route = await openSettingsPage("general")
-          if (route && route.kind === "settings") {
-            Toast.Error(I18n.T("toast.fallback"), I18n.T("toast.fallback.description"))
-          } else {
-            Toast.Error(I18n.T("toast.failed"), message)
-          }
-        } catch (fallbackErr) {
-          const fallbackMessage = String((fallbackErr && fallbackErr.message) || fallbackErr).slice(0, 200)
-          PluginConsole.Error("[timeline-cycle] fallback failed: " + fallbackMessage)
+        const route = await openSettingsPage("general")
+        if (route && route.kind === "settings") {
+          Toast.Error(I18n.T("toast.fallback"), I18n.T("toast.fallback.description"))
+        } else {
           Toast.Error(I18n.T("toast.failed"), message)
         }
-      } finally {
-        running = false
+      } catch (fallbackErr) {
+        const fallbackMessage = String((fallbackErr && fallbackErr.message) || fallbackErr).slice(0, 200)
+        PluginConsole.Error("[timeline-cycle] fallback failed: " + fallbackMessage)
+        Toast.Error(I18n.T("toast.failed"), message)
       }
-    },
-  })
+    } finally {
+      running = false
+    }
+  }
 
-  ctx.AddCommand({
-    id: "extensions",
-    title: I18n.T("command.extensions"),
-    description: I18n.T("command.extensions.description"),
-    keywords: "extensions plugins mcps skills manage addon",
-    section: "general",
-    bind: "ctrl+e",
-    editable: true,
-    run: async () => {
-      if (toggling) return
-      toggling = true
-      try {
-        const before = currentRoute()
-        if (
-          before &&
-          before.kind === "settings" &&
-          String(before.settingsPage || "") === "extensions"
-        ) {
-          const left = await leaveSettings()
-          PluginConsole.Log("[timeline-cycle] toggle extensions closed=" + String(left))
-          if (left) return
-        }
-
-        const route = await openSettingsPage("extensions")
-        PluginConsole.Log(
-          "[timeline-cycle] extensions route=" + String(route && route.kind) +
-            " page=" + String(route && route.settingsPage)
-        )
-        if (route && route.kind === "settings" && route.settingsPage === "extensions") return
-
-        if (!route || route.kind !== "settings") {
-          Toast.Error(I18n.T("toast.extensionsError"), "route: " + String(route && route.kind))
-          return
-        }
-
-        // Unknown page ids land on a blank plugin-namespaced page; go back
-        // to the Settings top page and point at the nav instead.
-        if (String(route.settingsPage || "").startsWith("opencode-timeline-cycle.")) {
-          Layout.OpenSettings()
-          await waitFrames(0.3)
-        }
-        Toast.Info(I18n.T("command.extensions"), I18n.T("toast.extensionsFailed"))
-      } catch (err) {
-        const message = String((err && err.message) || err).slice(0, 200)
-        PluginConsole.Error("[timeline-cycle] extensions failed: " + message)
-        Toast.Error(I18n.T("toast.extensionsError"), message)
-      } finally {
-        toggling = false
-      }
-    },
-  })
+  registerCycleCommand(ctx, I18n, toggle, runCycle)
+  registerComposerButton(ctx, I18n, toggle, runCycle)
 })

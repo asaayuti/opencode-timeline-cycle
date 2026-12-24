@@ -5,8 +5,8 @@
 [![license](https://img.shields.io/github/license/asaayuti/opencode-timeline-cycle.svg)](https://github.com/asaayuti/opencode-timeline-cycle/blob/main/LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/asaayuti/opencode-timeline-cycle.svg)](https://github.com/asaayuti/opencode-timeline-cycle)
 
-Press **Alt+O** in OpenCode Desktop to cycle the session timeline detail using the
-presets you enable in **Settings → Timeline Cycle**:
+Press **Alt+O** (or your custom shortcut) in OpenCode Desktop to cycle the session
+timeline detail using the presets you enable in **Settings → Timeline Cycle**:
 
 - Turn on **any two or more presets** and Alt+O cycles them in timeline order:
   `Messages only` → `Quiet` → `Compact` → `Detailed` → `Everything`.
@@ -72,14 +72,17 @@ Reload OpenCode if the command does not appear immediately.
 
 - **Alt+O** cycles through the enabled timeline detail presets (default:
   **Messages only** and **Everything**).
+- The **cycle icon button** floating at the bottom-right just above the
+  composer runs the same cycle without adding a separate bar. It uses the same
+  fill, hover, press and raised style as the composer pills, aligned with them,
+  with the `refresh` icon.
 - **Settings → Timeline Cycle** shows a switch for each preset. Enable any two or more;
-  at least two stay enabled. The page also shows the current shortcut and has a
-  **Reset to defaults** button. Changes apply immediately.
-- **Ctrl+E** opens Settings → Extensions (MCPs, Plugins, Skills); press it again
-  while Extensions is showing to go back to the previous route/session.
-- Rebind either command in **Settings → Shortcuts** (plugin id
-  `opencode-timeline-cycle`): **Switch timeline detail** and
-  **Open extensions settings**.
+  at least two stay enabled. The page also shows the current shortcut, with a **Change**
+  button to record a new one (press the keys; **Escape** cancels), and a **Reset to
+  defaults** button that restores the default presets and **Alt+O**. Changes apply
+  immediately.
+- Rebind **Switch timeline detail** in **Settings → Shortcuts** (plugin id
+  `opencode-timeline-cycle`), or click **Change** on **Settings → Timeline Cycle**.
 
 If the host tool is unavailable (MCP Apps flag off, an older Desktop, or a restricted
 session) Alt+O opens **Settings → General** instead and says that the preset was not
@@ -100,11 +103,12 @@ The window half registers a Desktop command with `bind: "alt+o"` via
 4. Calls `settings_set` with `{ timelineDetail: <preset> }`. Desktop merges the patch and
    applies it to every live window, exactly as the Settings slider does.
 
-The enabled subset is saved in the plugin's `toggle` store through `Store.Value`, so the
-Settings → Timeline Cycle page and both windows stay in sync. Existing installs that
-stored a first/second pair keep working with those two presets enabled. The same
-`settings_set` path is what Settings uses, so the slider, preset summary, and timeline
-update together.
+The enabled subset and shortcut are saved in the plugin's `toggle` store through
+`Store.Value`, so the Settings → Timeline Cycle page and both windows stay in sync. When
+the shortcut changes, the plugin withdraws and re-registers its command with the new
+binding. Existing installs that stored a first/second pair keep working with those two
+presets enabled, and keep **Alt+O** unless they change it. The same `settings_set` path is
+what Settings uses, so the slider, preset summary, and timeline update together.
 
 ## Compatibility
 
@@ -131,10 +135,13 @@ Files:
 
 ```text
 plugin.toml              Desktop GUI manifest (contract 1.22)
-init.ts                  Window half: Alt+O command and Ctrl+E Extensions command
+init.ts                  Window half: timeline command and Rune fallback
 lib/presets.ts           Preset definitions, toggle config, next-preset rules
+lib/shortcuts.ts         Shortcut validation and recordable key chords
 lib/toggle-state.ts      Store-backed toggle settings and mutation helpers
-lib/settings-page.ts     Settings → Timeline Cycle page (preset switches)
+lib/cycle-command.ts     Command registration synced to the chosen shortcut
+lib/composer-button.ts   Icon button above the composer (composer.before slot)
+lib/settings-page.ts     Settings → Timeline Cycle page (presets + shortcut recorder)
 lib/rune.ts              Local server Rune app-call and response unwrapping
 index.ts                 Minimal server part; also defines the plugin id
 locales/en.json          English strings
@@ -144,7 +151,7 @@ package.json             npm package metadata and exports
 
 There is no build step; Desktop loads the GUI folder directly. Release builds do not
 hot-reload folder plugins, so after editing `init.ts` open **Settings → Extensions →
-Plugins** (Ctrl+E) and use **Reload** on the Timeline Cycle row. An app restart is not
+Plugins** and use **Reload** on the Timeline Cycle row. An app restart is not
 needed. If Desktop asks you to trust the plugin after the files changed, accept once.
 
 ```sh

@@ -1,7 +1,52 @@
 import ui from "@opencode/ui"
 import { CYCLE_ORDER, PRESET_LABEL_KEYS, SETTINGS_PAGE_ID, isDefaultToggle } from "./presets.ts"
+import { SHORTCUT_CHORDS, parseShortcut } from "./shortcuts.ts"
+
+const RECORDER_KEY = "timeline-cycle-shortcut-recorder"
 
 export function registerSettingsPage(ctx, I18n, toggle) {
+  const Layout = ctx.GetService("Layout")
+  const localChanged = ctx.CreateSignal()
+  let recording = false
+
+  function focusRecorder() {
+    try {
+      if (Layout && typeof Layout.Focus === "function") Layout.Focus(RECORDER_KEY)
+    } catch (err) {}
+  }
+
+  function cancelRecording() {
+    if (!recording) return
+    recording = false
+    localChanged.Fire()
+  }
+
+  async function startRecording() {
+    if (recording) return
+    recording = true
+    localChanged.Fire()
+    if (typeof task !== "undefined" && task && typeof task.wait === "function") {
+      try {
+        await task.wait(0)
+      } catch (err) {}
+    }
+    focusRecorder()
+  }
+
+  function onRecorderKey(event) {
+    if (!recording) return
+    const keyName = event && event.keyName ? String(event.keyName) : ""
+    if (keyName.toLowerCase() === "escape") {
+      cancelRecording()
+      return
+    }
+    const shortcut = parseShortcut(keyName)
+    if (!shortcut) return
+    recording = false
+    toggle.setShortcut(shortcut)
+    localChanged.Fire()
+  }
+
   const entries = CYCLE_ORDER.map((id) => ({
     id: "timeline-cycle-preset-" + id,
     title: I18n.T("settings.search.preset", { preset: I18n.T(PRESET_LABEL_KEYS[id]) }),
@@ -18,7 +63,8 @@ export function registerSettingsPage(ctx, I18n, toggle) {
       id: "timeline-cycle-shortcut",
       title: I18n.T("settings.search.shortcut"),
       description: I18n.T("settings.shortcut.description"),
-      keywords: "timeline detail garis waktu toggle alih alt+o shortcut pintasan keybind rebind tombol",
+      keywords:
+        "timeline detail garis waktu toggle alih alt+o shortcut pintasan keybind rebind change ubah ganti record tombol",
     },
     {
       id: "timeline-cycle-reset",
@@ -42,7 +88,11 @@ export function registerSettingsPage(ctx, I18n, toggle) {
           ":" +
           String(toggle.changed.Version()) +
           ":" +
-          String(I18n.Locale().id),
+          String(localChanged.Version()) +
+          ":" +
+          String(I18n.Locale().id) +
+          ":" +
+          (recording ? "recording" : "idle"),
         () => {
           const config = toggle.read()
           const rows = CYCLE_ORDER.map((id) => {
@@ -64,6 +114,54 @@ export function registerSettingsPage(ctx, I18n, toggle) {
             )
           })
 
+          const shortcutControl = recording
+            ? ui.row(
+                { key: "timeline-cycle-shortcut-recording", gap: 8, align: "center" },
+                [
+                  ui.frame(
+                    {
+                      key: RECORDER_KEY,
+                      focusable: true,
+                      keys: SHORTCUT_CHORDS,
+                      onKey: view.Handler(onRecorderKey),
+                      px: 10,
+                      py: 5,
+                      radius: 6,
+                      fill: "surface-2",
+                      border: "border-focus",
+                      label: I18n.T("settings.shortcut.recording"),
+                      onPress: view.Handler(focusRecorder),
+                    },
+                    [
+                      ui.text(I18n.T("settings.shortcut.recording"), {
+                        size: 12,
+                        color: "text-base",
+                      }),
+                    ]
+                  ),
+                  ui.button({
+                    key: "timeline-cycle-shortcut-cancel",
+                    text: I18n.T("settings.shortcut.cancel"),
+                    size: "small",
+                    variant: "ghost",
+                    onPress: view.Handler(cancelRecording),
+                  }),
+                ]
+              )
+            : ui.row(
+                { key: "timeline-cycle-shortcut-idle", gap: 8, align: "center" },
+                [
+                  ui.keybind({ keys: config.shortcut }),
+                  ui.button({
+                    key: "timeline-cycle-shortcut-change",
+                    text: I18n.T("settings.shortcut.change"),
+                    size: "small",
+                    variant: "ghost",
+                    onPress: view.Handler(startRecording),
+                  }),
+                ]
+              )
+
           rows.push(
             ui.settingsRow(
               {
@@ -71,7 +169,7 @@ export function registerSettingsPage(ctx, I18n, toggle) {
                 title: I18n.T("settings.shortcut.title"),
                 description: I18n.T("settings.shortcut.description"),
               },
-              ui.keybind({ command: "opencode-timeline-cycle.cycle" })
+              shortcutControl
             ),
             ui.settingsRow(
               {
@@ -85,7 +183,11 @@ export function registerSettingsPage(ctx, I18n, toggle) {
                 size: "small",
                 variant: "ghost",
                 disabled: isDefaultToggle(config),
-                onPress: view.Handler(() => toggle.reset()),
+                onPress: view.Handler(() => {
+                  recording = false
+                  toggle.reset()
+                  localChanged.Fire()
+                }),
               })
             )
           )

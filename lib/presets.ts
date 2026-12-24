@@ -1,8 +1,11 @@
+import { DEFAULT_SHORTCUT, normalizeShortcut } from "./shortcuts.ts"
+
 export const CYCLE_ORDER = ["text-only", "quiet", "compact", "detailed", "everything"]
 export const PRESET_IDS = new Set(CYCLE_ORDER)
 export const SETTINGS_PAGE_ID = "timeline-cycle"
 export const DEFAULT_TOGGLE = {
   selected: ["text-only", "everything"],
+  shortcut: DEFAULT_SHORTCUT,
 }
 
 // Mirrors `Detail::PRESETS` in Desktop's opencode-runtime/src/detail.rs.
@@ -115,14 +118,18 @@ export function normalizeToggle(value) {
     selected = normalizePair(value)
   }
   if (selected.length < 2) selected = selectedFromPair(DEFAULT_TOGGLE.selected[0], DEFAULT_TOGGLE.selected[1])
-  return { selected }
+  return {
+    selected: selected,
+    shortcut: normalizeShortcut(value && value.shortcut),
+  }
 }
 
 export function isDefaultToggle(value) {
-  const selected = normalizeToggle(value).selected
+  const toggle = normalizeToggle(value)
   return (
-    selected.length === DEFAULT_TOGGLE.selected.length &&
-    selected.every((id, index) => id === DEFAULT_TOGGLE.selected[index])
+    toggle.shortcut === DEFAULT_TOGGLE.shortcut &&
+    toggle.selected.length === DEFAULT_TOGGLE.selected.length &&
+    toggle.selected.every((id, index) => id === DEFAULT_TOGGLE.selected[index])
   )
 }
 

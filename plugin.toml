@@ -5,7 +5,7 @@ version = "0.3.2"
 contract = "1.22"
 entry = "init.ts"
 capabilities = ["server-write"]
-description = "Alt+O switches Settings > General's Timeline detail using presets chosen in Settings > Timeline Cycle."
+description = "Alt+O cycles Settings > General's Timeline detail using presets and a shortcut chosen in Settings > Timeline Cycle."
 
 [[stores]]
 name = "toggle"

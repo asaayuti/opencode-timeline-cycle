@@ -1,8 +1,6 @@
 {
   "command.cycle": "Alih detail timeline",
   "command.cycle.description": "Alihkan detail timeline dengan preset yang diaktifkan di Settings > Timeline Cycle",
-  "command.extensions": "Buka setelan extensions",
-  "command.extensions.description": "Buka Settings > Extensions, atau kembali saat sudah terbuka",
   "preset.everything": "Semuanya",
   "preset.detailed": "Terperinci",
   "preset.compact": "Kompak",
@@ -13,9 +11,12 @@
   "settings.some.presetDescription": "Aktifkan untuk masuk putaran Alt+O.",
   "settings.some.note": "Alt+O memutar preset yang aktif sesuai urutan timeline. Minimal dua preset tetap aktif.",
   "settings.shortcut.title": "Pintasan",
-  "settings.shortcut.description": "Bawaannya Alt+O. Ubah binding-nya di Settings > Shortcuts.",
+  "settings.shortcut.description": "Bawaannya Alt+O. Klik Ubah lalu tekan pintasan baru; Escape membatalkan.",
+  "settings.shortcut.change": "Ubah",
+  "settings.shortcut.recording": "Tekan tombol…",
+  "settings.shortcut.cancel": "Batal",
   "settings.reset.title": "Kembalikan ke bawaan",
-  "settings.reset.description": "Aktifkan Hanya teks dan Semuanya lagi.",
+  "settings.reset.description": "Aktifkan Hanya teks dan Semuanya dan kembalikan Alt+O.",
   "settings.reset.button": "Kembalikan",
   "settings.search.preset": "Pintasan timeline: {{preset}}",
   "settings.search.shortcut": "Tombol pintasan timeline",
@@ -24,7 +25,5 @@
   "toast.cycled.description": "Detail garis waktu diubah ke {{preset}}.",
   "toast.fallback": "Detail garis waktu tidak berubah",
   "toast.fallback.description": "Membuka Settings > Umum sebagai gantinya; pilih preset di bagian Detail garis waktu.",
-  "toast.extensionsFailed": "Pilih Extensions di navigasi Settings sebelah kiri.",
-  "toast.extensionsError": "Tidak bisa membuka setelan extensions",
   "toast.failed": "Tidak bisa mengubah detail timeline"
 }

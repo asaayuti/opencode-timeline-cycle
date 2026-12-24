@@ -1,8 +1,6 @@
 {
   "command.cycle": "Switch timeline detail",
   "command.cycle.description": "Switch timeline detail using the presets enabled in Settings > Timeline Cycle",
-  "command.extensions": "Open extensions settings",
-  "command.extensions.description": "Open Settings > Extensions, or return when they are open",
   "preset.everything": "Everything",
   "preset.detailed": "Detailed",
   "preset.compact": "Compact",
@@ -13,9 +11,12 @@
   "settings.some.presetDescription": "Include in the Alt+O cycle.",
   "settings.some.note": "Alt+O cycles the enabled presets in timeline order. At least two presets stay enabled.",
   "settings.shortcut.title": "Shortcut",
-  "settings.shortcut.description": "Alt+O by default. Rebind it in Settings > Shortcuts.",
+  "settings.shortcut.description": "Alt+O by default. Click Change and press a new shortcut; Escape cancels.",
+  "settings.shortcut.change": "Change",
+  "settings.shortcut.recording": "Press keys…",
+  "settings.shortcut.cancel": "Cancel",
   "settings.reset.title": "Reset to defaults",
-  "settings.reset.description": "Enable Messages only and Everything again.",
+  "settings.reset.description": "Enable Messages only and Everything and restore Alt+O.",
   "settings.reset.button": "Reset",
   "settings.search.preset": "Timeline shortcut: {{preset}}",
   "settings.search.shortcut": "Timeline shortcut key",
@@ -24,7 +25,5 @@
   "toast.cycled.description": "Timeline detail switched to {{preset}}.",
   "toast.fallback": "Timeline detail wasn't changed",
   "toast.fallback.description": "Opened Settings > General instead; pick a preset under Timeline detail.",
-  "toast.extensionsFailed": "Pick Extensions in the Settings nav on the left.",
-  "toast.extensionsError": "Could not open extensions settings",
   "toast.failed": "Could not change timeline detail"
 }
