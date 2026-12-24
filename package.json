@@ -12,6 +12,7 @@
     "init.ts",
     "lib",
     "locales",
+    "icons",
     "index.ts",
     "README.md",
     "LICENSE"

@@ -72,10 +72,11 @@ Reload OpenCode if the command does not appear immediately.
 
 - **Alt+O** cycles through the enabled timeline detail presets (default:
   **Messages only** and **Everything**).
-- The **cycle icon button** floating at the bottom-right just above the
-  composer runs the same cycle without adding a separate bar. It uses the same
-  fill, hover, press and raised style as the composer pills, aligned with them,
-  with the `refresh` icon.
+- Three icon buttons sit in the composer pill row beside the OpenCode Go pill:
+  **previous message**, **next message**, and **cycle timeline detail**. They use
+  the same pill surface as the other composer pills; previous/next mirror
+  Ctrl+Alt+[ and Ctrl+Alt+]. Toggle **Composer buttons** off in
+  **Settings → Timeline Cycle** to hide all three.
 - **Settings → Timeline Cycle** shows a switch for each preset. Enable any two or more;
   at least two stay enabled. The page also shows the current shortcut, with a **Change**
   button to record a new one (press the keys; **Escape** cancels), and a **Reset to
@@ -140,12 +141,15 @@ lib/presets.ts           Preset definitions, toggle config, next-preset rules
 lib/shortcuts.ts         Shortcut validation and recordable key chords
 lib/toggle-state.ts      Store-backed toggle settings and mutation helpers
 lib/cycle-command.ts     Command registration synced to the chosen shortcut
-lib/composer-button.ts   Icon button above the composer (composer.before slot)
+lib/composer-button.ts   Composer pills: previous/next message + cycle button
 lib/settings-page.ts     Settings → Timeline Cycle page (presets + shortcut recorder)
 lib/rune.ts              Local server Rune app-call and response unwrapping
 index.ts                 Minimal server part; also defines the plugin id
 locales/en.json          English strings
 locales/id.json          Indonesian strings
+icons/arrow-up.svg       Previous-message icon (centred)
+icons/arrow-down.svg     Next-message icon (centred)
+icons/cycle.svg          Cycle timeline detail icon (centred)
 package.json             npm package metadata and exports
 ```
 

@@ -5,6 +5,7 @@ function defaults() {
   return {
     selected: DEFAULT_TOGGLE.selected.slice(),
     shortcut: DEFAULT_TOGGLE.shortcut,
+    buttons: DEFAULT_TOGGLE.buttons,
   }
 }
 
@@ -25,14 +26,21 @@ export function createToggleState(ctx, Store) {
     const current = read()
     const selected = toggleSelectedPreset(current.selected, id, Boolean(enabled))
     if (!selected) return
-    set({ selected: selected, shortcut: current.shortcut })
+    set({ selected: selected, shortcut: current.shortcut, buttons: current.buttons })
   }
 
   function setShortcut(value) {
     const current = read()
     const shortcut = normalizeShortcut(value)
     if (current.shortcut === shortcut) return
-    set({ selected: current.selected, shortcut: shortcut })
+    set({ selected: current.selected, shortcut: shortcut, buttons: current.buttons })
+  }
+
+  function setButtons(enabled) {
+    const current = read()
+    const buttons = Boolean(enabled)
+    if (current.buttons === buttons) return
+    set({ selected: current.selected, shortcut: current.shortcut, buttons: buttons })
   }
 
   function reset() {
@@ -46,6 +54,7 @@ export function createToggleState(ctx, Store) {
     set: set,
     togglePreset: togglePreset,
     setShortcut: setShortcut,
+    setButtons: setButtons,
     reset: reset,
   }
 }

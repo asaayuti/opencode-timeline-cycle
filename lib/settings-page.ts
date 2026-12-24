@@ -60,6 +60,13 @@ export function registerSettingsPage(ctx, I18n, toggle) {
   }))
   entries.push(
     {
+      id: "timeline-cycle-buttons",
+      title: I18n.T("settings.search.buttons"),
+      description: I18n.T("settings.buttons.description"),
+      keywords:
+        "timeline detail garis waktu icon button cycle previous next message show hide toggle tampilkan sembunyikan tombol",
+    },
+    {
       id: "timeline-cycle-shortcut",
       title: I18n.T("settings.search.shortcut"),
       description: I18n.T("settings.shortcut.description"),
@@ -163,6 +170,19 @@ export function registerSettingsPage(ctx, I18n, toggle) {
               )
 
           rows.push(
+            ui.settingsRow(
+              {
+                id: "timeline-cycle-buttons",
+                title: I18n.T("settings.buttons.title"),
+                description: I18n.T("settings.buttons.description"),
+              },
+              ui.switch({
+                key: "timeline-cycle-buttons-switch",
+                label: I18n.T("settings.buttons.title"),
+                checked: config.buttons,
+                onChange: view.Handler((event) => toggle.setButtons(Boolean(event && event.checked))),
+              })
+            ),
             ui.settingsRow(
               {
                 id: "timeline-cycle-shortcut",

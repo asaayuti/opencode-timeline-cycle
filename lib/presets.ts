@@ -6,6 +6,7 @@ export const SETTINGS_PAGE_ID = "timeline-cycle"
 export const DEFAULT_TOGGLE = {
   selected: ["text-only", "everything"],
   shortcut: DEFAULT_SHORTCUT,
+  buttons: true,
 }
 
 // Mirrors `Detail::PRESETS` in Desktop's opencode-runtime/src/detail.rs.
@@ -121,6 +122,7 @@ export function normalizeToggle(value) {
   return {
     selected: selected,
     shortcut: normalizeShortcut(value && value.shortcut),
+    buttons: !(value && value.buttons === false),
   }
 }
 
@@ -128,6 +130,7 @@ export function isDefaultToggle(value) {
   const toggle = normalizeToggle(value)
   return (
     toggle.shortcut === DEFAULT_TOGGLE.shortcut &&
+    toggle.buttons === DEFAULT_TOGGLE.buttons &&
     toggle.selected.length === DEFAULT_TOGGLE.selected.length &&
     toggle.selected.every((id, index) => id === DEFAULT_TOGGLE.selected[index])
   )
