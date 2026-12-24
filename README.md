@@ -5,28 +5,27 @@
 [![license](https://img.shields.io/github/license/asaayuti/opencode-timeline-cycle.svg)](https://github.com/asaayuti/opencode-timeline-cycle/blob/main/LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/asaayuti/opencode-timeline-cycle.svg)](https://github.com/asaayuti/opencode-timeline-cycle)
 
-Press **Alt+O** in OpenCode Desktop to toggle the session timeline detail between
-**Messages only** and **Everything**:
+Press **Alt+O** in OpenCode Desktop to cycle the session timeline detail using the
+presets you enable in **Settings → Timeline Cycle**:
 
-`Messages only` ⇄ `Everything`
+- Turn on **any two or more presets** and Alt+O cycles them in timeline order:
+  `Messages only` → `Quiet` → `Compact` → `Detailed` → `Everything`.
+- Turn on **all five** to cycle every preset.
+- Turn on just **two** (default: `Messages only` and `Everything`) to toggle
+  between them.
 
 Each press updates **Settings → General → Timeline detail** and the timeline immediately.
 A toast names the preset that is now active.
 
-Choose any two presets for Alt+O from **Settings → Timeline Cycle**. The defaults are
-**Messages only** as the first preset and **Everything** as the second; pressing Alt+O from
-any other timeline detail switches to the second preset.
-
 ## Why
 
 Timeline detail lives in **Settings → General → Timeline detail**. If you switch between a
-minimal view and the full timeline often, that is several clicks every time, and cycling
-through every preset takes extra presses. This plugin adds one shortcut that toggles
-between two presets you choose, straight from the session.
+few views often, that is several clicks every time. This plugin adds one shortcut that
+works from the session and lets you pick which presets it cycles through.
 
 ## Demo
 
-![Alt+O toggles the timeline detail](https://raw.githubusercontent.com/asaayuti/opencode-timeline-cycle/main/assets/demo.gif)
+![Alt+O steps through the timeline detail presets](https://raw.githubusercontent.com/asaayuti/opencode-timeline-cycle/main/assets/demo.gif)
 
 _Illustration of the timeline detail presets, not a screen recording._
 
@@ -71,14 +70,15 @@ Reload OpenCode if the command does not appear immediately.
 
 ## Usage
 
-- **Alt+O** toggles the timeline detail between the two configured presets (default:
-  **Messages only** ⇄ **Everything**).
-- **Settings → Timeline Cycle** lets you pick the first and second presets, shows the
-  current shortcut, and has a **Reset to defaults** button. Changes apply immediately.
+- **Alt+O** cycles through the enabled timeline detail presets (default:
+  **Messages only** and **Everything**).
+- **Settings → Timeline Cycle** shows a switch for each preset. Enable any two or more;
+  at least two stay enabled. The page also shows the current shortcut and has a
+  **Reset to defaults** button. Changes apply immediately.
 - **Ctrl+E** opens Settings → Extensions (MCPs, Plugins, Skills); press it again
   while Extensions is showing to go back to the previous route/session.
 - Rebind either command in **Settings → Shortcuts** (plugin id
-  `opencode-timeline-cycle`): **Toggle timeline detail** and
+  `opencode-timeline-cycle`): **Switch timeline detail** and
   **Open extensions settings**.
 
 If the host tool is unavailable (MCP Apps flag off, an older Desktop, or a restricted
@@ -93,21 +93,24 @@ The window half registers a Desktop command with `bind: "alt+o"` via
 1. Picks the routed session and its directory (or one of the open sessions).
 2. Calls the local server's app-call route for the host MCP tool `settings_get` with
    `section: "timelineDetail"`.
-3. Matches the returned detail object against Desktop's five presets. If it matches the
-   configured second preset, it picks the first preset; otherwise it picks the second.
+3. Matches the returned detail object against Desktop's five presets. Picks the next
+   enabled preset in timeline order, wrapping around. If the current preset is not
+   enabled, it picks the next enabled preset after it. A custom mix starts at `Detailed`
+   when enabled, otherwise the next enabled preset after `Detailed`.
 4. Calls `settings_set` with `{ timelineDetail: <preset> }`. Desktop merges the patch and
    applies it to every live window, exactly as the Settings slider does.
 
-The two presets are saved in the plugin's `toggle` store through `Store.Value`, so the
-Settings → Timeline Cycle page and both windows stay in sync. The same `settings_set`
-path is what Settings uses, so the slider, preset summary, and timeline update together.
-A custom mix has no preset position; the next press chooses the second preset.
+The enabled subset is saved in the plugin's `toggle` store through `Store.Value`, so the
+Settings → Timeline Cycle page and both windows stay in sync. Existing installs that
+stored a first/second pair keep working with those two presets enabled. The same
+`settings_set` path is what Settings uses, so the slider, preset summary, and timeline
+update together.
 
 ## Compatibility
 
 | OpenCode Desktop | Status |
 | --- | --- |
-| 2.6.6+ (contract `1.22`) | Direct preset toggle + Settings page (0.3.x) |
+| 2.6.6+ (contract `1.22`) | Configurable enabled presets + Settings page (0.3.x) |
 | 2.4.x | Tested on Linux (0.1.x only; legacy bundle removed from host) |
 | Other versions | Not guaranteed |
 
@@ -127,12 +130,16 @@ From a checkout, point OpenCode at the directory:
 Files:
 
 ```text
-plugin.toml           Desktop GUI manifest (contract 1.22)
-init.ts               Window half: Alt+O toggle, Settings page, Ctrl+E Extensions command
-index.ts              Minimal server part; also defines the plugin id
-locales/en.json       English strings
-locales/id.json       Indonesian strings
-package.json          npm package metadata and exports
+plugin.toml              Desktop GUI manifest (contract 1.22)
+init.ts                  Window half: Alt+O command and Ctrl+E Extensions command
+lib/presets.ts           Preset definitions, toggle config, next-preset rules
+lib/toggle-state.ts      Store-backed toggle settings and mutation helpers
+lib/settings-page.ts     Settings → Timeline Cycle page (preset switches)
+lib/rune.ts              Local server Rune app-call and response unwrapping
+index.ts                 Minimal server part; also defines the plugin id
+locales/en.json          English strings
+locales/id.json          Indonesian strings
+package.json             npm package metadata and exports
 ```
 
 There is no build step; Desktop loads the GUI folder directly. Release builds do not

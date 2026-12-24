@@ -1,160 +1,8 @@
 import plugin from "@opencode/plugin"
-import ui from "@opencode/ui"
-
-const CATEGORY_KEYS = ["shell", "edit", "thinking", "subagents", "notices", "tools", "commentary"]
-const DETAIL_KEYS = new Set(["shell", "edit", "thinking"])
-const CYCLE_ORDER = ["text-only", "quiet", "compact", "detailed", "everything"]
-const PRESET_IDS = new Set(CYCLE_ORDER)
-const DEFAULT_TOGGLE = { first: "text-only", second: "everything" }
-const SETTINGS_PAGE_ID = "timeline-cycle"
-
-// Mirrors `Detail::PRESETS` in Desktop's opencode-runtime/src/detail.rs.
-const PRESETS = {
-  everything: {
-    shell: { placement: "separate", details: "expanded" },
-    edit: { placement: "separate", details: "expanded" },
-    thinking: { placement: "separate", details: "expanded" },
-    subagents: { placement: "separate" },
-    notices: { placement: "separate" },
-    tools: { placement: "separate" },
-    commentary: { placement: "separate" },
-  },
-  detailed: {
-    shell: { placement: "separate", details: "expanded" },
-    edit: { placement: "separate", details: "expanded" },
-    thinking: { placement: "grouped", details: "collapsed" },
-    subagents: { placement: "separate" },
-    notices: { placement: "grouped" },
-    tools: { placement: "grouped" },
-    commentary: { placement: "separate" },
-  },
-  compact: {
-    shell: { placement: "grouped", details: "collapsed" },
-    edit: { placement: "grouped", details: "collapsed" },
-    thinking: { placement: "grouped", details: "collapsed" },
-    subagents: { placement: "separate" },
-    notices: { placement: "grouped" },
-    tools: { placement: "grouped" },
-    commentary: { placement: "separate" },
-  },
-  quiet: {
-    shell: { placement: "hidden", details: "collapsed" },
-    edit: { placement: "grouped", details: "collapsed" },
-    thinking: { placement: "hidden", details: "collapsed" },
-    subagents: { placement: "separate" },
-    notices: { placement: "hidden" },
-    tools: { placement: "hidden" },
-    commentary: { placement: "separate" },
-  },
-  "text-only": {
-    shell: { placement: "hidden", details: "collapsed" },
-    edit: { placement: "hidden", details: "collapsed" },
-    thinking: { placement: "hidden", details: "collapsed" },
-    subagents: { placement: "hidden" },
-    notices: { placement: "hidden" },
-    tools: { placement: "hidden" },
-    commentary: { placement: "separate" },
-  },
-}
-
-const PRESET_LABEL_KEYS = {
-  everything: "preset.everything",
-  detailed: "preset.detailed",
-  compact: "preset.compact",
-  quiet: "preset.quiet",
-  "text-only": "preset.text-only",
-}
-
-function matchesPreset(detail, preset) {
-  if (!detail || typeof detail !== "object") return false
-  for (const key of CATEGORY_KEYS) {
-    const current = detail[key] || {}
-    const wanted = preset[key]
-    if (current.placement !== wanted.placement) return false
-    if (current.placement === "hidden" || !DETAIL_KEYS.has(key)) continue
-    const currentExpanded = current.details !== "collapsed"
-    const wantedExpanded = wanted.details !== "collapsed"
-    if (currentExpanded !== wantedExpanded) return false
-  }
-  return true
-}
-
-function currentPreset(detail) {
-  for (const id of CYCLE_ORDER) {
-    if (matchesPreset(detail, PRESETS[id])) return id
-  }
-  return null
-}
-
-function normalizeToggle(value) {
-  const first =
-    value && PRESET_IDS.has(value.first) ? value.first : DEFAULT_TOGGLE.first
-  const second =
-    value && PRESET_IDS.has(value.second) ? value.second : DEFAULT_TOGGLE.second
-  if (first !== second) return { first: first, second: second }
-  if (first !== DEFAULT_TOGGLE.first) {
-    return { first: DEFAULT_TOGGLE.first, second: second }
-  }
-  return { first: DEFAULT_TOGGLE.first, second: DEFAULT_TOGGLE.second }
-}
-
-function nextPreset(detail, toggle) {
-  const config = normalizeToggle(toggle)
-  const current = currentPreset(detail)
-  // The second preset is the "on" side: from the first preset, any other
-  // preset, or a custom mix, Alt+O opens it; pressing again returns to the
-  // first preset.
-  return current === config.second ? config.first : config.second
-}
-
-function mcpText(result) {
-  if (!result || !Array.isArray(result.content)) return ""
-  return result.content
-    .filter((part) => part && part.type === "text" && typeof part.text === "string")
-    .map((part) => part.text)
-    .join("\n")
-    .trim()
-}
-
-function unwrapRuneResponse(response) {
-  if (!response || !response.ok) {
-    const message =
-      (response && response.error) ||
-      (response &&
-        response.json &&
-        (response.json.message || response.json.error)) ||
-      "HTTP " + String(response && response.status)
-    const err = new Error(message)
-    if (response && typeof response.status === "number") err.status = response.status
-    throw err
-  }
-
-  let body = response.json
-  if (body === null || body === undefined || typeof body === "string") {
-    const raw = typeof body === "string" ? body : response.text
-    if (!raw) throw new Error("Empty response")
-    body = JSON.parse(raw)
-  }
-  if (body && typeof body === "object" && "data" in body && "location" in body) {
-    body = body.data
-  }
-  if (!body || typeof body !== "object") throw new Error("Unexpected response")
-
-  if (body.isError) {
-    throw new Error(mcpText(body) || "Rune MCP call failed")
-  }
-
-  const text = mcpText(body)
-  if (text) {
-    try {
-      return JSON.parse(text)
-    } catch (_) {
-      return text
-    }
-  }
-  if (body.structuredContent !== undefined) return body.structuredContent
-  return null
-}
+import { PRESET_LABEL_KEYS, PRESETS, nextPreset } from "./lib/presets.ts"
+import { registerSettingsPage } from "./lib/settings-page.ts"
+import { callRune, isRetryableRuneError } from "./lib/rune.ts"
+import { createToggleState } from "./lib/toggle-state.ts"
 
 let running = false
 let toggling = false
@@ -170,33 +18,8 @@ export default plugin.defineWindow((ctx) => {
   const Store = ctx.GetService("Store")
   const PluginConsole = ctx.GetService("Console")
 
-  const toggleStore = Store.Value("toggle", {
-    first: DEFAULT_TOGGLE.first,
-    second: DEFAULT_TOGGLE.second,
-  })
-  const settingsChanged = ctx.CreateSignal()
-  toggleStore.Changed.Connect(() => settingsChanged.Fire())
-
-  function readToggle() {
-    return normalizeToggle(toggleStore.Get())
-  }
-
-  function setToggle(next) {
-    toggleStore.Set(normalizeToggle(next))
-  }
-
-  function changeToggle(field, value) {
-    if (!PRESET_IDS.has(value)) return
-    const current = readToggle()
-    if (current[field] === value) return
-    const next = { first: current.first, second: current.second }
-    next[field] = value
-    if (next.first === next.second) {
-      const other = field === "first" ? "second" : "first"
-      next[other] = current[field]
-    }
-    setToggle(next)
-  }
+  const toggle = createToggleState(ctx, Store)
+  registerSettingsPage(ctx, I18n, toggle)
 
   async function waitFrames(seconds) {
     if (typeof task === "undefined" || !task || typeof task.wait !== "function") {
@@ -335,38 +158,6 @@ export default plugin.defineWindow((ctx) => {
     return targets
   }
 
-  function isRetryableRuneError(err) {
-    const status = err && typeof err.status === "number" ? err.status : 0
-    if (status === 403 || status === 404) return true
-    const message = String((err && err.message) || err)
-    return /has no tool .* its app can call/i.test(message) || /session not found/i.test(message)
-  }
-
-  async function callRune(target, name, args) {
-    const session = target.session
-    const directory = target.directory
-    const options = {
-      ...(session.serverId ? { server: session.serverId } : {}),
-      ...(directory
-        ? {
-            directory,
-            headers: { "x-opencode-directory": encodeURIComponent(directory) },
-          }
-        : {}),
-    }
-    const response = await Server.RequestAsync(
-      "POST",
-      "/api/experimental/mcp/rune/app/call",
-      {
-        sessionID: session.id,
-        name: name,
-        arguments: args,
-      },
-      options
-    )
-    return unwrapRuneResponse(response)
-  }
-
   async function toggleTimeline() {
     const targets = collectTargets()
     if (targets.length === 0) throw new Error("No session is open")
@@ -376,7 +167,7 @@ export default plugin.defineWindow((ctx) => {
     let current = null
     for (const target of targets) {
       try {
-        current = await callRune(target, "settings_get", { section: "timelineDetail" })
+        current = await callRune(Server, target, "settings_get", { section: "timelineDetail" })
         winner = target
         break
       } catch (err) {
@@ -395,149 +186,18 @@ export default plugin.defineWindow((ctx) => {
     const detail = current && typeof current === "object" ? current.settings : null
     if (!detail) throw new Error("Could not read timelineDetail")
 
-    const next = nextPreset(detail, readToggle())
-    await callRune(winner, "settings_set", {
+    const next = nextPreset(detail, toggle.read())
+    await callRune(Server, winner, "settings_set", {
       patch: { timelineDetail: PRESETS[next] },
     })
     return next
   }
 
-  ctx.AddSettingsPage({
-    id: SETTINGS_PAGE_ID,
-    title: I18n.T("settings.title"),
-    description: I18n.T("settings.description"),
-    icon: "sliders",
-    entries: [
-      {
-        id: "timeline-cycle-first",
-        title: I18n.T("settings.search.first"),
-        description: I18n.T("settings.presets.first.description"),
-        keywords:
-          "timeline detail garis waktu toggle alih preset messages only hanya teks everything semuanya quiet diam compact kompak detailed terperinci alt+o shortcut pintasan first pertama",
-      },
-      {
-        id: "timeline-cycle-second",
-        title: I18n.T("settings.search.second"),
-        description: I18n.T("settings.presets.second.description"),
-        keywords:
-          "timeline detail garis waktu toggle alih preset messages only hanya teks everything semuanya quiet diam compact kompak detailed terperinci alt+o shortcut pintasan second kedua",
-      },
-      {
-        id: "timeline-cycle-shortcut",
-        title: I18n.T("settings.search.shortcut"),
-        description: I18n.T("settings.shortcut.description"),
-        keywords:
-          "timeline detail garis waktu toggle alih alt+o shortcut pintasan keybind rebind tombol",
-      },
-      {
-        id: "timeline-cycle-reset",
-        title: I18n.T("settings.search.reset"),
-        description: I18n.T("settings.reset.description"),
-        keywords:
-          "timeline detail garis waktu toggle alih reset defaults bawaan messages only hanya teks everything semuanya alt+o",
-      },
-    ],
-    render: (view) =>
-      view.Memo(
-        "timeline-cycle-settings",
-        String(toggleStore.Version()) +
-          ":" +
-          String(settingsChanged.Version()) +
-          ":" +
-          String(I18n.Locale().id),
-        () => {
-          const toggle = readToggle()
-          const options = CYCLE_ORDER.map((id) => ({
-            value: id,
-            label: I18n.T(PRESET_LABEL_KEYS[id]),
-          }))
-          const defaults =
-            toggle.first === DEFAULT_TOGGLE.first && toggle.second === DEFAULT_TOGGLE.second
-          return ui.col(
-            { key: "timeline-cycle-page", w: "full", minW: 0, gap: 16 },
-            [
-              ui.settingsList(
-                { key: "timeline-cycle-presets" },
-                [
-                  ui.settingsRow(
-                    {
-                      id: "timeline-cycle-first",
-                      title: I18n.T("settings.presets.first.title"),
-                      description: I18n.T("settings.presets.first.description"),
-                    },
-                    ui.select({
-                      key: "timeline-cycle-first-select",
-                      label: I18n.T("settings.presets.first.title"),
-                      value: toggle.first,
-                      maxW: 220,
-                      options: options,
-                      onChange: view.Handler((event) => changeToggle("first", event && event.value)),
-                    })
-                  ),
-                  ui.settingsRow(
-                    {
-                      id: "timeline-cycle-second",
-                      title: I18n.T("settings.presets.second.title"),
-                      description: I18n.T("settings.presets.second.description"),
-                    },
-                    ui.select({
-                      key: "timeline-cycle-second-select",
-                      label: I18n.T("settings.presets.second.title"),
-                      value: toggle.second,
-                      maxW: 220,
-                      options: options,
-                      onChange: view.Handler((event) => changeToggle("second", event && event.value)),
-                    })
-                  ),
-                  ui.settingsRow(
-                    {
-                      id: "timeline-cycle-shortcut",
-                      title: I18n.T("settings.shortcut.title"),
-                      description: I18n.T("settings.shortcut.description"),
-                    },
-                    ui.keybind({ command: "opencode-timeline-cycle.cycle" })
-                  ),
-                  ui.settingsRow(
-                    {
-                      id: "timeline-cycle-reset",
-                      title: I18n.T("settings.reset.title"),
-                      description: I18n.T("settings.reset.description"),
-                    },
-                    ui.button({
-                      key: "timeline-cycle-reset-button",
-                      text: I18n.T("settings.reset.button"),
-                      size: "small",
-                      variant: "ghost",
-                      disabled: defaults,
-                      onPress: view.Handler(() => {
-                        setToggle({
-                          first: DEFAULT_TOGGLE.first,
-                          second: DEFAULT_TOGGLE.second,
-                        })
-                      }),
-                    })
-                  ),
-                ]
-              ),
-              ui.text(I18n.T("settings.swapNote"), {
-                key: "timeline-cycle-swap-note",
-                w: "full",
-                size: 12,
-                lineHeight: 17,
-                color: "text-weak",
-                wrap: true,
-              }),
-            ]
-          )
-        }
-      ),
-  })
-
   ctx.AddCommand({
     id: "cycle",
     title: I18n.T("command.cycle"),
     description: I18n.T("command.cycle.description"),
-    keywords: "timeline detail toggle verbosity messages only everything quiet compact detailed",
+    keywords: "timeline detail switch toggle verbosity messages only everything quiet compact detailed all some two semua sebagian dua",
     section: "session",
     bind: "alt+o",
     editable: true,

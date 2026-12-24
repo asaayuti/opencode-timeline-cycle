@@ -1,7 +1,7 @@
 {
   "name": "opencode-timeline-cycle",
   "version": "0.3.3",
-  "description": "OpenCode Desktop GUI plugin: press Alt+O to toggle the session timeline detail between Messages only and Everything.",
+  "description": "OpenCode Desktop GUI plugin: press Alt+O to step through session timeline detail presets you choose.",
   "type": "module",
   "exports": {
     ".": "./index.ts",
@@ -10,6 +10,7 @@
   "files": [
     "plugin.toml",
     "init.ts",
+    "lib",
     "locales",
     "index.ts",
     "README.md",
