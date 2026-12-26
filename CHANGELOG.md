@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.5.0] - 2026-12-26
+
+### Added
+
+- Hover tooltips for the previous message, next message, and timeline cycle icon buttons.
+
+### Changed
+
+- Composer icon buttons now rise above the composer queue so queued messages do not cover them.
+
+### Fixed
+
+- Centered the previous message, next message, and timeline cycle icons inside their buttons.
+
+[Unreleased]: https://github.com/asaayuti/opencode-timeline-cycle/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/asaayuti/opencode-timeline-cycle/releases/tag/v0.5.0
