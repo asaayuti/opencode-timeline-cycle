@@ -10,8 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The composer's previous-message button is now **Last prompt**: the first
-  press jumps to the newest user prompt in the session and briefly highlights
-  it, so the latest prompt is easy to recover after a long agent reply.
+  press jumps to the newest user prompt in the session, so the latest prompt
+  is easy to recover after a long agent reply.
   Pressing it again (without scrolling) steps to the previous prompt and so on;
   scrolling away, switching session, or a new prompt starts over at the newest
   prompt. It uses the host `Timeline` service with the previous-message command

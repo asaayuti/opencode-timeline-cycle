@@ -75,8 +75,8 @@ Reload OpenCode if the command does not appear immediately.
 - Three icon buttons float above the composer and any queued messages:
   **last prompt**, **next message**, and **cycle timeline detail**. They
   use the composer pill surface and show a tooltip on hover. **Last prompt**
-  jumps to the newest user prompt and briefly highlights it, so it is easy to
-  find again after a long agent reply; press it again (without scrolling) to
+  jumps to the newest user prompt, so it is easy to find again after a long
+  agent reply; press it again (without scrolling) to
   step to the previous prompt and so on. Scrolling away, switching session, or
   a new prompt starts over at the newest prompt. **Next message** mirrors
   Ctrl+Alt+]. (Ctrl+Alt+[ still steps back through prompts as the host's

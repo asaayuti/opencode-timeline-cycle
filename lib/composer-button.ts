@@ -79,7 +79,7 @@ export function registerComposerButton(ctx, I18n, toggle, run) {
   function scrollToPrompt(sessionId, messageId) {
     try {
       if (!Timeline || typeof Timeline.ScrollToMessage !== "function") return false
-      return Boolean(Timeline.ScrollToMessage(sessionId, messageId, { highlight: true }))
+      return Boolean(Timeline.ScrollToMessage(sessionId, messageId))
     } catch (err) {
       return false
     }
@@ -97,7 +97,7 @@ export function registerComposerButton(ctx, I18n, toggle, run) {
 
   // First press jumps to the newest user prompt so it comes back into view after
   // a long agent reply buried it. If the reader stays where that press landed,
-  // each further press steps to the previous user prompt (and highlights it).
+  // each further press steps to the previous user prompt.
   // Scrolling away, switching session, or a new prompt starts over at the newest.
   function navigatePreviousPrompt(sessionId) {
     const ids = userPromptIds(sessionId)
