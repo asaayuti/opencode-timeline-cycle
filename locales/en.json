@@ -11,7 +11,7 @@
   "settings.some.presetDescription": "Include in the Alt+O cycle.",
   "settings.some.note": "Alt+O cycles the enabled presets in timeline order. At least two presets stay enabled.",
   "settings.buttons.title": "Composer buttons",
-  "settings.buttons.description": "Show the previous message, next message, and timeline cycle buttons in the composer pill row.",
+  "settings.buttons.description": "Show the previous message, next message, and timeline cycle buttons above the composer and queue, with hover tooltips.",
   "settings.shortcut.title": "Shortcut",
   "settings.shortcut.description": "Alt+O by default. Click Change and press a new shortcut; Escape cancels.",
   "settings.shortcut.change": "Change",

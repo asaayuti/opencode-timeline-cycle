@@ -72,10 +72,10 @@ Reload OpenCode if the command does not appear immediately.
 
 - **Alt+O** cycles through the enabled timeline detail presets (default:
   **Messages only** and **Everything**).
-- Three icon buttons sit in the composer pill row beside the OpenCode Go pill:
-  **previous message**, **next message**, and **cycle timeline detail**. They use
-  the same pill surface as the other composer pills; previous/next mirror
-  Ctrl+Alt+[ and Ctrl+Alt+]. Toggle **Composer buttons** off in
+- Three icon buttons float above the composer and any queued messages:
+  **previous message**, **next message**, and **cycle timeline detail**. They
+  use the composer pill surface and show a tooltip on hover; previous/next
+  mirror Ctrl+Alt+[ and Ctrl+Alt+]. Toggle **Composer buttons** off in
   **Settings → Timeline Cycle** (or on the Timeline Cycle row in
   **Settings → Extensions → Plugins**) to hide all three.
 - **Settings → Timeline Cycle** shows a switch for each preset. Enable any two or more;
@@ -142,7 +142,7 @@ lib/presets.ts           Preset definitions, toggle config, next-preset rules
 lib/shortcuts.ts         Shortcut validation and recordable key chords
 lib/toggle-state.ts      Store-backed toggle settings and mutation helpers
 lib/cycle-command.ts     Command registration synced to the chosen shortcut
-lib/composer-button.ts   Composer pills: previous/next message + cycle button
+lib/composer-button.ts   Composer icon buttons: previous/next message + cycle with tooltips
 lib/settings-page.ts     Settings → Timeline Cycle page (presets + shortcut recorder)
 lib/rune.ts              Local server Rune app-call and response unwrapping
 index.ts                 Minimal server part; also defines the plugin id
