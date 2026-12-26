@@ -121,7 +121,7 @@ what Settings uses, so the slider, preset summary, and timeline update together.
 
 | OpenCode Desktop | Status |
 | --- | --- |
-| 2.6.6+ (contract `1.22`) | Configurable enabled presets + Settings page + composer buttons with hover tooltips (0.5.x) |
+| 2.6.6+ (contract `1.22`) | Configurable enabled presets + Settings page + composer buttons with last-prompt navigation and hover tooltips (0.6.x) |
 | 2.4.x | Tested on Linux (0.1.x only; legacy bundle removed from host) |
 | Other versions | Not guaranteed |
 

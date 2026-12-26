@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-26
+
 ### Changed
 
 - The composer's previous-message button is now **Last prompt**: the first
@@ -16,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   scrolling away, switching session, or a new prompt starts over at the newest
   prompt. It uses the host `Timeline` service with the previous-message command
   as fallback.
+- Composer arrow icons are now stemless chevrons, and the cycle icon uses a
+  matching curved two-arrow design without vertical stems. All three icons
+  are centered with the same 1.5 stroke weight.
 
 ## [0.5.0] - 2026-12-26
 
@@ -31,5 +36,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Centered the previous message, next message, and timeline cycle icons inside their buttons.
 
-[Unreleased]: https://github.com/asaayuti/opencode-timeline-cycle/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/asaayuti/opencode-timeline-cycle/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/asaayuti/opencode-timeline-cycle/releases/tag/v0.6.0
 [0.5.0]: https://github.com/asaayuti/opencode-timeline-cycle/releases/tag/v0.5.0
