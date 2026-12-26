@@ -11,7 +11,7 @@
   "settings.some.presetDescription": "Aktifkan untuk masuk putaran Alt+O.",
   "settings.some.note": "Alt+O memutar preset yang aktif sesuai urutan timeline. Minimal dua preset tetap aktif.",
   "settings.buttons.title": "Tombol composer",
-  "settings.buttons.description": "Tampilkan tombol prompt terakhir, pesan berikutnya, dan putar detail timeline di atas composer dan antrean, lengkap dengan tooltip saat hover.",
+  "settings.buttons.description": "Tampilkan tombol prompt terakhir, pesan berikutnya, dan putar detail timeline di toolbar composer, lengkap dengan tooltip saat hover.",
   "settings.shortcut.title": "Pintasan",
   "settings.shortcut.description": "Bawaannya Alt+O. Klik Ubah lalu tekan pintasan baru; Escape membatalkan.",
   "settings.shortcut.change": "Ubah",

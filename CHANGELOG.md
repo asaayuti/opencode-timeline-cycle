@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Composer icon buttons now sit in the composer toolbar instead of floating
+  over the composer pill lane, so they no longer cover plugin pills from other
+  plugins or add a separate row above the composer.
+
 ## [0.6.0] - 2026-12-26
 
 ### Changed

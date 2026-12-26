@@ -72,9 +72,9 @@ Reload OpenCode if the command does not appear immediately.
 
 - **Alt+O** cycles through the enabled timeline detail presets (default:
   **Messages only** and **Everything**).
-- Three icon buttons float above the composer and any queued messages:
-  **last prompt**, **next message**, and **cycle timeline detail**. They
-  use the composer pill surface and show a tooltip on hover. **Last prompt**
+- Three icon buttons sit in the composer toolbar: **last prompt**, **next
+  message**, and **cycle timeline detail**. They use the composer pill surface
+  and show a tooltip on hover. **Last prompt**
   jumps to the newest user prompt, so it is easy to find again after a long
   agent reply; press it again (without scrolling) to
   step to the previous prompt and so on. Scrolling away, switching session, or
