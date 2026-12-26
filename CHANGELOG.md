@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
+## [0.6.1] - 2026-12-26
+
+### Fixed
 
 - Composer icon buttons now sit in the composer toolbar instead of floating
   over the composer pill lane, so they no longer cover plugin pills from other
@@ -42,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Centered the previous message, next message, and timeline cycle icons inside their buttons.
 
-[Unreleased]: https://github.com/asaayuti/opencode-timeline-cycle/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/asaayuti/opencode-timeline-cycle/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/asaayuti/opencode-timeline-cycle/releases/tag/v0.6.1
 [0.6.0]: https://github.com/asaayuti/opencode-timeline-cycle/releases/tag/v0.6.0
 [0.5.0]: https://github.com/asaayuti/opencode-timeline-cycle/releases/tag/v0.5.0
