@@ -37,6 +37,7 @@ export function registerComposerButton(ctx, I18n, toggle, run) {
   const Theme = ctx.GetService("Theme")
   const Commands = ctx.GetService("Commands")
   const Server = ctx.GetService("Server")
+  const Timeline = ctx.GetService("Timeline")
   const themeChanged = ctx.CreateSignal()
   const inboxChanged = ctx.CreateSignal()
   const queueCounts = new Map()
@@ -56,6 +57,70 @@ export function registerComposerButton(ctx, I18n, toggle, run) {
     try {
       if (Commands && typeof Commands.Run === "function") Commands.Run(id)
     } catch (err) {}
+  }
+
+  const promptNav = { sessionId: "", latestId: "", targetId: "" }
+
+  function userPromptIds(sessionId) {
+    try {
+      if (!Timeline || typeof Timeline.Turns !== "function") return null
+      const turns = Timeline.Turns(sessionId)
+      if (!Array.isArray(turns)) return null
+      const ids = []
+      for (const turn of turns) {
+        if (turn && turn.role === "user" && turn.messageId) ids.push(turn.messageId)
+      }
+      return ids
+    } catch (err) {
+      return null
+    }
+  }
+
+  function scrollToPrompt(sessionId, messageId) {
+    try {
+      if (!Timeline || typeof Timeline.ScrollToMessage !== "function") return false
+      return Boolean(Timeline.ScrollToMessage(sessionId, messageId, { highlight: true }))
+    } catch (err) {
+      return false
+    }
+  }
+
+  function activeMessageId() {
+    try {
+      if (!Timeline || typeof Timeline.ActiveMessage !== "function") return ""
+      const id = Timeline.ActiveMessage()
+      return id ? String(id) : ""
+    } catch (err) {
+      return ""
+    }
+  }
+
+  // First press jumps to the newest user prompt so it comes back into view after
+  // a long agent reply buried it. If the reader stays where that press landed,
+  // each further press steps to the previous user prompt (and highlights it).
+  // Scrolling away, switching session, or a new prompt starts over at the newest.
+  function navigatePreviousPrompt(sessionId) {
+    const ids = userPromptIds(sessionId)
+    if (!ids || ids.length === 0) return false
+    const latestId = ids[ids.length - 1]
+    const stayed =
+      promptNav.sessionId === sessionId &&
+      promptNav.latestId === latestId &&
+      promptNav.targetId &&
+      activeMessageId() === promptNav.targetId
+    if (stayed) {
+      const index = ids.indexOf(promptNav.targetId)
+      if (index <= 0) return true
+      const targetId = ids[index - 1]
+      if (!scrollToPrompt(sessionId, targetId)) return false
+      promptNav.targetId = targetId
+      return true
+    }
+    if (!scrollToPrompt(sessionId, latestId)) return false
+    promptNav.sessionId = sessionId
+    promptNav.latestId = latestId
+    promptNav.targetId = latestId
+    return true
   }
 
   function iconButton(view, key, icon, titleKey, fill, onPress) {
@@ -142,7 +207,9 @@ export function registerComposerButton(ctx, I18n, toggle, run) {
               "arrow-up",
               "button.previousMessage",
               fill,
-              () => runCommand("message.previous")
+              () => {
+                if (!navigatePreviousPrompt(sessionId)) runCommand("message.previous")
+              }
             ),
             iconButton(
               view,
