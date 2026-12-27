@@ -186,7 +186,9 @@ export default plugin.defineWindow((ctx) => {
     try {
       const next = await toggleTimeline()
       const label = I18n.T(PRESET_LABEL_KEYS[next])
-      Toast.Info(I18n.T("toast.cycled", { preset: label }), I18n.T("toast.cycled.description", { preset: label }))
+      if (toggle.read().notifications) {
+        Toast.Info(I18n.T("toast.cycled", { preset: label }), I18n.T("toast.cycled.description", { preset: label }))
+      }
       PluginConsole.Log("[timeline-cycle] timeline detail -> " + next)
     } catch (err) {
       const message = String((err && err.message) || err).slice(0, 200)
@@ -196,15 +198,17 @@ export default plugin.defineWindow((ctx) => {
       // Desktop, MCP Apps flag off, or denied), open Settings > General.
       try {
         const route = await openSettingsPage("general")
-        if (route && route.kind === "settings") {
-          Toast.Error(I18n.T("toast.fallback"), I18n.T("toast.fallback.description"))
-        } else {
-          Toast.Error(I18n.T("toast.failed"), message)
+        if (toggle.read().notifications) {
+          if (route && route.kind === "settings") {
+            Toast.Error(I18n.T("toast.fallback"), I18n.T("toast.fallback.description"))
+          } else {
+            Toast.Error(I18n.T("toast.failed"), message)
+          }
         }
       } catch (fallbackErr) {
         const fallbackMessage = String((fallbackErr && fallbackErr.message) || fallbackErr).slice(0, 200)
         PluginConsole.Error("[timeline-cycle] fallback failed: " + fallbackMessage)
-        Toast.Error(I18n.T("toast.failed"), message)
+        if (toggle.read().notifications) Toast.Error(I18n.T("toast.failed"), message)
       }
     } finally {
       running = false

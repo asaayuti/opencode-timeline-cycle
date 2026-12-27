@@ -60,6 +60,13 @@ export function registerSettingsPage(ctx, I18n, toggle) {
   }))
   entries.push(
     {
+      id: "timeline-cycle-notifications",
+      title: I18n.T("settings.search.notifications"),
+      description: I18n.T("settings.notifications.description"),
+      keywords:
+        "timeline detail garis waktu notification toast notify notif show hide toggle on off tampilkan sembunyikan muncul matikan nyalakan notifikasi",
+    },
+    {
       id: "timeline-cycle-buttons",
       title: I18n.T("settings.search.buttons"),
       description: I18n.T("settings.buttons.description"),
@@ -81,6 +88,28 @@ export function registerSettingsPage(ctx, I18n, toggle) {
         "timeline detail garis waktu toggle alih reset defaults bawaan messages only hanya teks everything semuanya alt+o",
     }
   )
+
+  ctx.AddSetting({
+    id: "notifications",
+    title: I18n.T("settings.notifications.title"),
+    description: I18n.T("settings.notifications.description"),
+    keywords:
+      "timeline detail garis waktu notification toast notify notif show hide toggle on off tampilkan sembunyikan muncul matikan nyalakan notifikasi",
+    render: (view) =>
+      view.Memo(
+        "timeline-cycle-notifications-setting",
+        String(toggle.changed.Version()) + ":" + String(I18n.Locale().id),
+        () =>
+          ui.switch({
+            key: "timeline-cycle-notifications-plugin-switch",
+            label: I18n.T("settings.notifications.title"),
+            checked: toggle.read().notifications,
+            onChange: view.Handler((event) =>
+              toggle.setNotifications(Boolean(event && event.checked))
+            ),
+          })
+      ),
+  })
 
   ctx.AddSetting({
     id: "buttons",
@@ -190,6 +219,21 @@ export function registerSettingsPage(ctx, I18n, toggle) {
               )
 
           rows.push(
+            ui.settingsRow(
+              {
+                id: "timeline-cycle-notifications",
+                title: I18n.T("settings.notifications.title"),
+                description: I18n.T("settings.notifications.description"),
+              },
+              ui.switch({
+                key: "timeline-cycle-notifications-switch",
+                label: I18n.T("settings.notifications.title"),
+                checked: config.notifications,
+                onChange: view.Handler((event) =>
+                  toggle.setNotifications(Boolean(event && event.checked))
+                ),
+              })
+            ),
             ui.settingsRow(
               {
                 id: "timeline-cycle-buttons",

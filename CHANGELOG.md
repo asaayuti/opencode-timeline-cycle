@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A **Notifications** switch in **Settings → Timeline Cycle** (and on the plugin's
+  settings row) to turn preset-change and fallback toasts on or off. Notifications stay
+  on by default.
+
 ## [0.6.0] - 2026-12-26
 
 ### Changed

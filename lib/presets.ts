@@ -7,6 +7,7 @@ export const DEFAULT_TOGGLE = {
   selected: ["text-only", "everything"],
   shortcut: DEFAULT_SHORTCUT,
   buttons: true,
+  notifications: true,
 }
 
 // Mirrors `Detail::PRESETS` in Desktop's opencode-runtime/src/detail.rs.
@@ -123,6 +124,7 @@ export function normalizeToggle(value) {
     selected: selected,
     shortcut: normalizeShortcut(value && value.shortcut),
     buttons: !(value && value.buttons === false),
+    notifications: !(value && value.notifications === false),
   }
 }
 
@@ -131,6 +133,7 @@ export function isDefaultToggle(value) {
   return (
     toggle.shortcut === DEFAULT_TOGGLE.shortcut &&
     toggle.buttons === DEFAULT_TOGGLE.buttons &&
+    toggle.notifications === DEFAULT_TOGGLE.notifications &&
     toggle.selected.length === DEFAULT_TOGGLE.selected.length &&
     toggle.selected.every((id, index) => id === DEFAULT_TOGGLE.selected[index])
   )

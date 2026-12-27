@@ -90,10 +90,11 @@ Reload OpenCode if the command does not appear immediately.
   **Settings → Timeline Cycle** (or on the Timeline Cycle row in
   **Settings → Extensions → Plugins**) to hide all three.
 - **Settings → Timeline Cycle** shows a switch for each preset. Enable any two or more;
-  at least two stay enabled. The page also shows the current shortcut, with a **Change**
+  at least two stay enabled. The page also has a **Notifications** switch to turn the
+  preset-change and fallback toasts on or off, a shortcut control with a **Change**
   button to record a new one (press the keys; **Escape** cancels), and a **Reset to
-  defaults** button that restores the default presets and **Alt+O**. Changes apply
-  immediately.
+  defaults** button that restores the default presets, **Alt+O**, composer buttons, and
+  notifications. Changes apply immediately.
 - Rebind **Switch timeline detail** in **Settings → Shortcuts** (plugin id
   `opencode-timeline-cycle`), or click **Change** on **Settings → Timeline Cycle**.
 

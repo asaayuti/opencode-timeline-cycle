@@ -6,6 +6,16 @@ function defaults() {
     selected: DEFAULT_TOGGLE.selected.slice(),
     shortcut: DEFAULT_TOGGLE.shortcut,
     buttons: DEFAULT_TOGGLE.buttons,
+    notifications: DEFAULT_TOGGLE.notifications,
+  }
+}
+
+function copyConfig(current) {
+  return {
+    selected: current.selected,
+    shortcut: current.shortcut,
+    buttons: current.buttons,
+    notifications: current.notifications,
   }
 }
 
@@ -26,21 +36,28 @@ export function createToggleState(ctx, Store) {
     const current = read()
     const selected = toggleSelectedPreset(current.selected, id, Boolean(enabled))
     if (!selected) return
-    set({ selected: selected, shortcut: current.shortcut, buttons: current.buttons })
+    set({ ...copyConfig(current), selected: selected })
   }
 
   function setShortcut(value) {
     const current = read()
     const shortcut = normalizeShortcut(value)
     if (current.shortcut === shortcut) return
-    set({ selected: current.selected, shortcut: shortcut, buttons: current.buttons })
+    set({ ...copyConfig(current), shortcut: shortcut })
   }
 
   function setButtons(enabled) {
     const current = read()
     const buttons = Boolean(enabled)
     if (current.buttons === buttons) return
-    set({ selected: current.selected, shortcut: current.shortcut, buttons: buttons })
+    set({ ...copyConfig(current), buttons: buttons })
+  }
+
+  function setNotifications(enabled) {
+    const current = read()
+    const notifications = Boolean(enabled)
+    if (current.notifications === notifications) return
+    set({ ...copyConfig(current), notifications: notifications })
   }
 
   function reset() {
@@ -55,6 +72,7 @@ export function createToggleState(ctx, Store) {
     togglePreset: togglePreset,
     setShortcut: setShortcut,
     setButtons: setButtons,
+    setNotifications: setNotifications,
     reset: reset,
   }
 }
