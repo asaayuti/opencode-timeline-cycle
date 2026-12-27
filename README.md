@@ -5,8 +5,8 @@
 [![license](https://img.shields.io/github/license/asaayuti/opencode-timeline-cycle.svg)](https://github.com/asaayuti/opencode-timeline-cycle/blob/main/LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/asaayuti/opencode-timeline-cycle.svg)](https://github.com/asaayuti/opencode-timeline-cycle)
 
-Press **Alt+O** (or your custom shortcut) in OpenCode Desktop to cycle the session
-timeline detail using the presets you enable in **Settings → Timeline Cycle**:
+Press **Alt+O** (or your custom shortcut) in OpenCode Desktop to cycle the built-in
+**Timeline detail presets** you enable in **Settings → Timeline Cycle**:
 
 - Turn on **any two or more presets** and Alt+O cycles them in timeline order:
   `Messages only` → `Quiet` → `Compact` → `Detailed` → `Everything`.
@@ -17,11 +17,17 @@ timeline detail using the presets you enable in **Settings → Timeline Cycle**:
 Each press updates **Settings → General → Timeline detail** and the timeline immediately.
 A toast names the preset that is now active.
 
+This plugin does **not** add a new timeline view or chat sidebar. It switches OpenCode
+Desktop's built-in **Timeline detail** setting, which controls how much session activity
+(tools, edits, thinking, subagents, notices, commentary) the timeline shows.
+
 ## Why
 
-Timeline detail lives in **Settings → General → Timeline detail**. If you switch between a
+**Timeline detail** lives in **Settings → General → Timeline detail** and has five presets:
+`Messages only`, `Quiet`, `Compact`, `Detailed`, and `Everything`. If you switch between a
 few views often, that is several clicks every time. This plugin adds one shortcut that
-works from the session and lets you pick which presets it cycles through.
+works from the session and lets you pick which **Timeline detail presets** it cycles
+through.
 
 ## Demo
 
