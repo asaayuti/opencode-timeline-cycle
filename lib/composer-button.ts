@@ -85,36 +85,27 @@ export function registerComposerButton(ctx, I18n, toggle, run) {
     }
   }
 
-  function activeMessageId() {
-    try {
-      if (!Timeline || typeof Timeline.ActiveMessage !== "function") return ""
-      const id = Timeline.ActiveMessage()
-      return id ? String(id) : ""
-    } catch (err) {
-      return ""
-    }
-  }
-
   // First press jumps to the newest user prompt so it comes back into view after
-  // a long agent reply buried it. If the reader stays where that press landed,
-  // each further press steps to the previous user prompt.
-  // Scrolling away, switching session, or a new prompt starts over at the newest.
+  // a long agent reply buried it. Each further press steps to the previous user
+  // prompt, even if the reader scrolled the timeline in between.
+  // Switching session or a new prompt starts over at the newest.
   function navigatePreviousPrompt(sessionId) {
     const ids = userPromptIds(sessionId)
     if (!ids || ids.length === 0) return false
     const latestId = ids[ids.length - 1]
-    const stayed =
+    const sameChain =
       promptNav.sessionId === sessionId &&
       promptNav.latestId === latestId &&
-      promptNav.targetId &&
-      activeMessageId() === promptNav.targetId
-    if (stayed) {
+      promptNav.targetId
+    if (sameChain) {
       const index = ids.indexOf(promptNav.targetId)
-      if (index <= 0) return true
-      const targetId = ids[index - 1]
-      if (!scrollToPrompt(sessionId, targetId)) return false
-      promptNav.targetId = targetId
-      return true
+      if (index === 0) return true
+      if (index > 0) {
+        const targetId = ids[index - 1]
+        if (!scrollToPrompt(sessionId, targetId)) return false
+        promptNav.targetId = targetId
+        return true
+      }
     }
     if (!scrollToPrompt(sessionId, latestId)) return false
     promptNav.sessionId = sessionId

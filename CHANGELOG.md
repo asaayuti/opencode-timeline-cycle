@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   settings row) to turn preset-change and fallback toasts on or off. Notifications stay
   on by default.
 
+### Fixed
+
+- **Last prompt** keeps stepping to earlier prompts after scrolling the timeline;
+  scrolling away no longer jumps back to the newest prompt. Switching session or a
+  new prompt still starts over at the newest prompt.
+
 ## [0.6.0] - 2026-12-26
 
 ### Changed

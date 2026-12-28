@@ -82,9 +82,9 @@ Reload OpenCode if the command does not appear immediately.
   **last prompt**, **next message**, and **cycle timeline detail**. They
   use the composer pill surface and show a tooltip on hover. **Last prompt**
   jumps to the newest user prompt, so it is easy to find again after a long
-  agent reply; press it again (without scrolling) to
-  step to the previous prompt and so on. Scrolling away, switching session, or
-  a new prompt starts over at the newest prompt. **Next message** mirrors
+  agent reply; press it again to step to the previous prompt and so on, even
+  after scrolling the timeline. Switching session or a new prompt starts over
+  at the newest prompt. **Next message** mirrors
   Ctrl+Alt+]. (Ctrl+Alt+[ still steps back through prompts as the host's
   previous-message shortcut.) Toggle **Composer buttons** off in
   **Settings → Timeline Cycle** (or on the Timeline Cycle row in
