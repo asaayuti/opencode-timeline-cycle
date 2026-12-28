@@ -19,6 +19,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   scrolling away no longer jumps back to the newest prompt. Switching session or a
   new prompt still starts over at the newest prompt.
 
+## [0.7.0] - 2026-12-28
+
+### Added
+- add notifications toggle
+
+### Changed
+- emphasize Timeline detail presets in metadata and README
+- Revert "chore(release): v0.6.1"
+
+### Fixed
+- keep last prompt stepping after timeline scroll
+- restore floating composer buttons
+- move composer buttons into composer toolbar
+
 ## [0.6.0] - 2026-12-26
 
 ### Changed

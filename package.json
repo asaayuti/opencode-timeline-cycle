@@ -1,6 +1,6 @@
 {
   "name": "opencode-timeline-cycle",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "OpenCode Desktop plugin: cycle the built-in Timeline detail presets (Messages only, Quiet, Compact, Detailed, Everything) with Alt+O or a custom shortcut, plus prompt navigation buttons.",
   "type": "module",
   "exports": {
